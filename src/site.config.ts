@@ -20,8 +20,8 @@ export const site = {
    * Remove the "//" in front of a line to turn it on, and add as many as you like.
    */
   links: [
-    // { label: 'GitHub', url: 'https://github.com/your-name' },
-    // { label: 'Discord', url: 'https://discord.com/users/your-id' },
+    { label: 'GitHub', url: 'https://github.com/itzFishyy' },
+    { label: 'Discord', url: 'https://discord.com/users/1028665098430054570' },
     // { label: 'CTFtime', url: 'https://ctftime.org/user/your-id' },
   ] as { label: string; url: string }[],
 };
@@ -32,15 +32,10 @@ export const site = {
  * To hide a piece, make it empty: '' for text, [] for a list.
  */
 export const home = {
-  /** The small pill above the heading, e.g. 'Currently playing CTFs'. Empty = hidden. */
-  status: '',
-  /** The big heading. */
-  heading: "Welcome to Fishyy's library",
-  /**
-   * Typed out one after another under the heading,
-   * e.g. ['CTF Player', 'Write-up Collector']. Empty = hidden.
-   */
-  roles: [] as string[],
+  /** The big heading, in two lines: the outlined line on top... */
+  welcome: 'Welcome to',
+  /** ...and the solid white line under it. */
+  heading: "Fishyy's library",
   /** One or two sentences about the site, under the heading. Empty = hidden. */
   intro:
     'This site is under construction!',
@@ -48,6 +43,9 @@ export const home = {
   /**
    * The brief introduction of yourself (the tag on the fishing hook in the
    * design). Keep it short: the About page holds the details.
+   *
+   * Your picture in the tag is not set here: put a file named "profile"
+   * (profile.png, profile.jpg...) in the src/assets folder.
    */
   me: {
     /** Its first line. */
@@ -59,38 +57,10 @@ export const home = {
   },
 };
 
-/**
- * The terminal-style card on the homepage.
- * Set `show` to true to display it in place of the brief introduction.
- */
-export const terminal = {
-  show: false,
-  /** The text in the card's title bar. */
-  title: 'fishyy@library: ~',
-  /** Shown under your name. */
-  handle: '@fishyy',
-  /**
-   * Your picture. Put an image in the "public" folder and write its name
-   * here with a slash in front, e.g. '/avatar.png'. While empty, the card
-   * shows the first letter of your name.
-   */
-  avatar: '',
-  /** The answer to the "whoami" line. */
-  whoami: 'CTF Player',
-  /** Facts about you, as label and value. Add or remove lines freely. */
-  info: [
-    { label: 'school', value: 'Your school' },
-    { label: 'status', value: 'studying' },
-    { label: 'city', value: 'Your city' },
-  ],
-  /** What you focus on. */
-  focus: ['web', 'crypto', 'forensics'],
-};
-
 /** The "????" page. */
 export const wip = {
   /** The big line. */
-  heading: 'No one is here but us, chicken!',
+  heading: 'No one is here but us, fishes!',
   /** Optional lines under it, one paragraph each, e.g. ['First line.', 'Second line.']. */
   lines: [] as string[],
   /** The name shown next to the progress bar. */

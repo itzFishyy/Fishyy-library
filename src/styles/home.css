@@ -1,0 +1,717 @@
+/* Timings of the entrance. On the whole page, because the navigation bar uses them too. */
+:root {
+  /* How long the dive takes. Keep equal to DIVE in src/pages/index.astro. */
+  --dive-time: 0.75s;
+  /* The hook with its tag, and the navigation bar, come down together: same
+     start, same length, same easing. They are separate parts all the same. */
+  --drop-time: 0.9s;
+  --drop-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* How long the fish's eye waits after the hook starts coming down, so it
+     pops when the hook comes into view, not before. */
+  --eye-delay: 0.3s;
+}
+
+/*
+ * The homepage's first screen: the loading scene, the dive, and the
+ * underwater view with the fish, the welcome, the hook and the tag.
+ *
+ * Positions are copied from the PowerPoint slide. One "unit" (--u) is 1% of
+ * the slide's width, so "39.1 * var(--u)" means "39.1% of the slide's width".
+ * The slide is 100 units wide and 56.25 units tall.
+ */
+
+.sea {
+  /* The slide fitted inside the window, never cropped. */
+  --u: min(1vw, 1.7778svh);
+  /* The space above the slide when the window is taller than the slide. */
+  --stage-top: calc((100svh - 56.25 * var(--u)) / 2);
+  /* The welcome text has its own unit so phones can size it separately. */
+  --tu: var(--u);
+  /* On a very wide window (wider than twice its height) the fish and the tag
+     stop following the window's edges and stay this far in from them. */
+  --side: max(0px, calc((100vw - 200svh) / 2));
+  /* How far the two sides are pulled in towards the middle, in slide units:
+     the fish with its shadow and the welcome, and the hook with its tag.
+     0 and 0 is exactly where the slide has them; bigger numbers bring them
+     closer together. */
+  --closer-left: 4;
+  --closer-right: 2;
+  --left-edge: calc(var(--side) + var(--closer-left) * var(--u));
+  --right-edge: calc(var(--side) + var(--closer-right) * var(--u));
+  /* Which part of your profile picture shows when it does not fit its frame:
+     "center top" keeps the top, "center" the middle, "center bottom" the bottom. */
+  --photo-position: center top;
+
+  /* How round the corners of the tag and of its picture frame are. */
+  --tag-radius: clamp(24px, calc(2.1 * var(--u)), 40px);
+  --frame-radius: clamp(10px, calc(1.1 * var(--u)), 16px);
+
+  position: relative;
+  /* Keeps the layers below (rays, shadow) inside this section. */
+  isolation: isolate;
+  height: 100svh;
+  /* The first screen starts at the very top, behind the navigation bar. */
+  margin-top: calc(-1 * var(--header-height));
+  overflow-x: clip;
+}
+
+/* The shadow reaches below the first screen; the list under it stays in front. */
+.sea ~ #writeups {
+  position: relative;
+  z-index: 1;
+}
+
+/* Background: the slide's gradient on the first screen, exactly as designed
+   (the part above 0 is only seen during the dive). From there down it is the
+   same deep gradient the other pages have (global.css), one screen lower. */
+body:has(.sea) {
+  background-image: linear-gradient(
+    to bottom,
+    #9be4ed -50.4svh,
+    #42a1ce -12.8svh,
+    #2a87bc 5.25svh,
+    #1671ad 23.94svh,
+    #005a9c 44.35svh,
+    #06528f 57.65svh,
+    #0e477b 77.44svh,
+    #1b365d 100svh,
+    #152c4d 170svh,
+    var(--color-bg) 260svh,
+    #0a1729 100%
+  );
+}
+
+/* Light rays: a see-through picture over the gradient. It keeps its
+   proportions; on a tall window it grows wider than the window instead of
+   being squeezed. Its settings (--ray-...) are in theme.css. */
+.sea-rays {
+  position: absolute;
+  z-index: -1;
+  top: calc(-2.6svh + var(--ray-y));
+  left: 50%;
+  width: calc(max(100%, 76svh * 2.339) * var(--ray-scale));
+  max-width: none;
+  height: auto;
+  transform: translateX(calc(-50% + var(--ray-x)));
+  opacity: var(--ray-opacity);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The fish's shadow: the tilted dark shape behind the fish and the welcome.
+   The outline is the slide's shape, corner by corner. */
+.sea-shadow {
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--left-edge) - 3.3 * var(--u));
+  top: calc(var(--stage-top) + 14.6 * var(--u));
+  width: calc(45.2 * var(--u));
+  height: calc(70.7 * var(--u));
+  /* See-through, so the water and the light show through it: faint near the
+     surface, darker further down, then fading out below the first screen. */
+  background: linear-gradient(
+    185deg,
+    rgb(6 22 44 / 14%) 0%,
+    rgb(6 22 44 / 34%) 30%,
+    rgb(6 22 44 / 55%) 60%,
+    rgb(6 22 44 / 0%) 100%
+  );
+  clip-path: polygon(
+    0.04% 100%,
+    12.7% 7.64%,
+    13.38% 2.69%,
+    24.25% 8.27%,
+    42.72% 9.31%,
+    43.23% 5.63%,
+    47.23% 5.86%,
+    48.03% 0.03%,
+    65.38% 0.99%,
+    64.58% 6.83%,
+    100% 8.81%,
+    87.54% 100%
+  );
+  pointer-events: none;
+}
+
+/* The shadow fades as you scroll down, as if the water gets darker.
+   (index.astro does the same for browsers that do not know this yet.) */
+@supports (animation-timeline: scroll()) {
+  .sea-shadow {
+    animation: sea-shadow-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 90svh;
+  }
+}
+
+@keyframes sea-shadow-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+.sea-fish,
+.sea-eye {
+  position: absolute;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.sea-fish {
+  background-image: url('/home/salmon.png');
+  left: calc(var(--left-edge) + 2.7 * var(--u));
+  top: calc(var(--stage-top) + 2.31 * var(--u));
+  width: calc(39.1 * var(--u));
+  height: calc(39.1 * var(--u));
+}
+
+.sea-eye {
+  background-image: url('/home/eye.webp');
+  left: calc(var(--left-edge) + 32.62 * var(--u));
+  top: calc(var(--stage-top) + 17.82 * var(--u));
+  width: calc(4.22 * var(--u));
+  height: calc(6.47 * var(--u));
+}
+
+/* The welcome: an outlined line on top, a solid white line under it. */
+.sea-welcome {
+  position: absolute;
+  left: calc(var(--left-edge) + 1.9 * var(--u));
+  top: calc(var(--stage-top) + 33.65 * var(--u));
+  width: calc(36.4 * var(--u));
+  text-align: center;
+}
+
+.sea-welcome h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sea-welcome-top,
+.sea-welcome-main {
+  display: block;
+}
+
+.sea-welcome-top {
+  font-size: calc(6.875 * var(--tu));
+  color: #000;
+  -webkit-text-stroke: calc(0.156 * var(--tu)) #fff;
+}
+
+.sea-welcome-main {
+  margin-top: calc(1.28 * var(--tu));
+  font-size: calc(5.625 * var(--tu));
+  color: #fff;
+  /* The slide uses bold here. The font has one weight, so a thin outline in
+     the same colour thickens it a little. */
+  -webkit-text-stroke: calc(0.07 * var(--tu)) #fff;
+  text-shadow: calc(0.11 * var(--tu)) calc(0.11 * var(--tu)) calc(0.3 * var(--tu)) rgb(0 0 0 / 40%);
+}
+
+.sea-welcome .hero-intro,
+.sea-welcome .scroll-hint {
+  font-size: clamp(0.85rem, calc(1.2 * var(--u)), 1.6rem);
+}
+
+.sea-welcome .hero-intro {
+  max-width: none;
+  margin: calc(1.1 * var(--u)) 0 0;
+  color: var(--color-text);
+}
+
+.sea-welcome .scroll-hint {
+  display: inline-block;
+  margin-top: calc(0.4 * var(--u));
+  color: #bfe3ff;
+}
+
+/* The line, the hook and the tag. This box is the right half of the slide,
+   kept against the right edge of the window. */
+.sea-drop {
+  position: absolute;
+  top: var(--stage-top);
+  right: var(--right-edge);
+  width: calc(50 * var(--u));
+  height: calc(56.25 * var(--u));
+  pointer-events: none;
+}
+
+.hook-line {
+  position: absolute;
+  /* In front of the hook, so it runs into the hook's eye. */
+  z-index: 1;
+  left: calc(29.368 * var(--u));
+  bottom: calc(100% - 7.235 * var(--u));
+  width: max(2px, calc(0.375 * var(--u)));
+  /* Long enough to reach the top of any window. */
+  height: 200svh;
+  background: #fff;
+}
+
+.hook {
+  position: absolute;
+  left: calc(23.358 * var(--u));
+  top: calc(6.286 * var(--u));
+  width: calc(8.622 * var(--u));
+  height: calc(8.622 * var(--u));
+  background: url('/home/hook.png') center / 100% 100% no-repeat;
+}
+
+/* The left part of the hook once more, in front of the tag (see FishingHook.astro). */
+.hook-front {
+  z-index: 3;
+  clip-path: inset(0 52.33% 0 0);
+}
+
+.profile-tag {
+  /* Where the hole is, from the top of the tag, and how big. */
+  --hole-y: calc(2.67 * var(--u));
+  --hole-r: calc(1.7 * var(--u));
+
+  position: absolute;
+  z-index: 2;
+  left: calc(14.9 * var(--u));
+  top: calc(12.375 * var(--u));
+  width: calc(27.1 * var(--u));
+  padding: calc(6.02 * var(--u)) calc(2.45 * var(--u)) calc(2.4 * var(--u));
+  text-align: center;
+  color: var(--color-text);
+  background: #171717;
+  border: 1.5px solid #fff;
+  border-radius: var(--tag-radius);
+  /* Cuts the hole. */
+  -webkit-mask-image: radial-gradient(
+    circle at 47.9% var(--hole-y),
+    transparent calc(var(--hole-r) - 0.5px),
+    #000 var(--hole-r)
+  );
+  mask-image: radial-gradient(
+    circle at 47.9% var(--hole-y),
+    transparent calc(var(--hole-r) - 0.5px),
+    #000 var(--hole-r)
+  );
+  pointer-events: auto;
+  /* Sways a little, turning around the hole it hangs from. */
+  transform-origin: 47.9% var(--hole-y);
+  animation: tag-sway 7s ease-in-out infinite alternate;
+}
+
+@keyframes tag-sway {
+  from {
+    transform: rotate(-1.1deg);
+  }
+
+  to {
+    transform: rotate(1.1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-tag {
+    animation: none;
+  }
+}
+
+/* The white ring around the hole. */
+.profile-tag::before {
+  content: '';
+  position: absolute;
+  left: 47.9%;
+  /* Minus the tag's border, which this is measured from the inside of. */
+  top: calc(var(--hole-y) - 1.5px);
+  /* A little wider than the hole, so the ring sits on the tag around it. */
+  width: calc(2 * var(--hole-r) + 2px);
+  height: calc(2 * var(--hole-r) + 2px);
+  transform: translate(-50%, -50%);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+}
+
+.profile-tag-photo {
+  aspect-ratio: 22.2 / 17.5;
+  overflow: hidden;
+  /* Shows behind a picture that has no background of its own. */
+  background: #1b365d;
+  border: 1.5px solid #fff;
+  border-radius: var(--frame-radius);
+}
+
+/* Your picture fills the frame; what does not fit is cut off (see --photo-position). */
+.profile-tag-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--photo-position);
+}
+
+.profile-tag p {
+  margin: calc(0.5 * var(--u)) 0 0;
+  font-size: clamp(0.85rem, calc(1.15 * var(--u)), 1.6rem);
+  line-height: 1.45;
+}
+
+.profile-tag .profile-tag-name {
+  margin-top: calc(1.4 * var(--u));
+  font-size: clamp(1rem, calc(1.5 * var(--u)), 2.1rem);
+  font-weight: 700;
+}
+
+.profile-tag-links {
+  margin: calc(1.3 * var(--u)) 0 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(1.4 * var(--u));
+  list-style: none;
+  font-size: clamp(0.85rem, calc(1.15 * var(--u)), 1.6rem);
+}
+
+.profile-tag-links a {
+  display: block;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.profile-tag-links a:hover,
+.profile-tag-links a:focus-visible {
+  color: var(--color-accent);
+}
+
+.profile-tag-links svg {
+  display: block;
+  width: clamp(1.5rem, calc(2.1 * var(--u)), 3rem);
+  height: clamp(1.5rem, calc(2.1 * var(--u)), 3rem);
+}
+
+.profile-tag-more {
+  display: inline-block;
+  margin-top: calc(1.2 * var(--u));
+  font-size: clamp(0.85rem, calc(1.1 * var(--u)), 1.5rem);
+  text-decoration: none;
+}
+
+/* ---------- The loading scene ---------- */
+
+/* Only exists while the loading scene plays, so its pictures are not
+   downloaded on visits that skip it. */
+.surface {
+  display: none;
+}
+
+html.intro .surface {
+  /* The scene always covers the whole window; what does not fit is cropped. */
+  --su: max(1vw, 1.7778svh);
+  /* Where the picture's left edge is. Centred on a wide window; on a tall,
+     narrow one it moves left so the ship stays in view. */
+  --stage-left: clamp(100vw - 100 * var(--su), 50vw - 78 * var(--su), 0px);
+  display: block;
+  position: absolute;
+  z-index: -2;
+  left: 0;
+  /* One dive above the underwater view. */
+  top: -158.8svh;
+  width: 100%;
+  height: 100svh;
+}
+
+.surface-view {
+  position: absolute;
+  inset: 0;
+  /* Cropped at the sides only: the picture continues below the window, and
+     the dive passes over that part. */
+  overflow-x: clip;
+}
+
+.surface-stage {
+  position: absolute;
+  /* From the top, so the artist's mark in the corner stays in view. */
+  top: 0;
+  left: var(--stage-left);
+  width: calc(100 * var(--su));
+  height: calc(56.25 * var(--su));
+}
+
+/* The slide shows the picture a little enlarged, from its top-left corner. */
+.surface-ocean,
+.surface-island {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 115.6%;
+  height: 115.6%;
+  /* The sea's colour shows until the picture has arrived. */
+  background: #4fcbe0 url('/home/ocean.webp') 0 0 / 100% 100% no-repeat;
+}
+
+.surface-island {
+  background-color: transparent;
+  background-image: url('/home/island.png');
+  image-rendering: pixelated;
+}
+
+/* The ocean picture ends in a strip of beach, below the edge of the slide.
+   It is cut off just above the sand, and the foam's own pale colour carries
+   on under it, so no sand peeks out beside the wave during the dive. */
+.surface-ocean {
+  clip-path: inset(0 0 10.2% 0);
+}
+
+.surface-stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 103.7%;
+  width: 115.6%;
+  height: 16%;
+  background: #aae8f0;
+}
+
+.surface-loading {
+  position: absolute;
+  left: 16.9%;
+  top: 42.8%;
+  width: 39.7%;
+  height: 22.9%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: calc(10 * var(--su));
+  line-height: 1;
+  white-space: nowrap;
+  color: rgb(242 242 242 / 75%);
+}
+
+.surface-sprite {
+  position: absolute;
+  background: 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.surface-line {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: #fff;
+  stroke-width: calc(0.31 * var(--su));
+  vector-effect: non-scaling-stroke;
+}
+
+.surface-line path {
+  vector-effect: non-scaling-stroke;
+}
+
+.surface-wave {
+  position: absolute;
+  left: 0;
+  top: 95.9svh;
+  width: 100%;
+  height: calc(24.5 * var(--su));
+  background: url('/home/wave.webp') 0 0 / calc(115.6 * var(--su)) 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* ---------- The dive and the entrance ---------- */
+
+/*
+ * index.astro puts these names on the page, one after another:
+ *   intro       the loading scene is showing
+ *   intro-dive  the view slides down under water
+ *   intro-drop  the hook and tag come down, the fish's eye pops
+ * and removes all three when it is over. Without them (no JavaScript, or a
+ * visit that skips the scene) the page simply shows its final state.
+ */
+
+/* The page keeps its scrollbar throughout (see "html" in global.css). A
+   browser measures the window's width differently with and without one, and
+   everything on the first screen is sized from that width: if the scrollbar
+   came and went, the whole scene would jump a few pixels when the loading
+   scene ends. */
+
+/* No scrolling while the scene plays: the page is cut to one screen. */
+html.intro body {
+  height: 100svh;
+  min-height: 0;
+  overflow: clip;
+}
+
+/* The slide's whole gradient, moving with the view during the dive. Its
+   lower part matches the page background exactly, so removing it afterwards
+   changes nothing. The top edge is the slide's gentle curve. */
+html.intro .sea::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: -50.4svh;
+  width: 100%;
+  height: 150.4svh;
+  background: linear-gradient(
+    to bottom,
+    #9be4ed 0%,
+    #42a1ce 25%,
+    #2a87bc 37%,
+    #1671ad 49.428%,
+    #005a9c 63%,
+    #06528f 71.844%,
+    #0e477b 85%,
+    #1b365d 100%
+  );
+  clip-path: polygon(0 5.96%, 20.9% 4.23%, 48.7% 2.58%, 76.6% 1.27%, 100% 0.19%, 100% 100%, 0 100%);
+}
+
+/* A soft top edge in place of the sharp one, so the pixel-art foam melts
+   into the smooth gradient. The fade runs along the same slant as the
+   slide's edge (lower on the left, higher on the right). A browser that
+   cannot work out the slant keeps the sharp edge above. */
+@supports (mask-image: linear-gradient(calc(180deg - atan2(1svh, 1vw)), #000, #000)) {
+  html.intro .sea::before {
+    clip-path: none;
+    -webkit-mask-image: linear-gradient(
+      calc(180deg - atan2(8.68svh, 100vw)),
+      transparent 8svh,
+      #000 15svh
+    );
+    mask-image: linear-gradient(calc(180deg - atan2(8.68svh, 100vw)), transparent 8svh, #000 15svh);
+  }
+}
+
+/* The light rays stay out of the dive: their picture has a top edge, and it
+   would cross the screen on the way down. They fade in once the view has
+   settled, while the hook comes down. */
+html.intro .sea-rays {
+  opacity: 0;
+}
+
+html.intro-drop .sea-rays {
+  opacity: var(--ray-opacity);
+  transition: opacity 0.6s ease;
+}
+
+html.intro .sea {
+  transform: translateY(158.8svh);
+  /* Lets the browser move the whole scene as one flat picture: smoother on slower computers. */
+  will-change: transform;
+}
+
+html.intro-dive .sea {
+  transform: none;
+  transition: transform var(--dive-time) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html.intro .sea-drop {
+  visibility: hidden;
+  transform: translateY(-110svh);
+}
+
+html.intro-drop .sea-drop {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--drop-time) var(--drop-ease);
+}
+
+html.intro .sea-eye {
+  transform: scale(0);
+}
+
+html.intro-drop .sea-eye {
+  transform: none;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) var(--eye-delay);
+}
+
+/* The navigation bar waits above the window and comes down at the same
+   moment as the hook. It is not attached to the hook: once down, it is the
+   same bar as on every other page and stays at the top by itself. */
+html.intro .site-header {
+  visibility: hidden;
+  transform: translateY(calc(-100% - var(--nav-gap) - 2px));
+}
+
+html.intro-drop .site-header {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--drop-time) var(--drop-ease);
+}
+
+/* ---------- Phones, upright tablets and very short windows ---------- */
+
+/* Their own layout, not a shrunken desktop: the welcome, then the tag under
+   it. No fish, no shadow, no hook, and the tag has no hole. */
+@media (max-width: 47.99rem), (orientation: portrait), (max-height: 30rem) {
+  .sea {
+    /* Fits a small phone (the tag is 27.1 units wide) and grows on a tablet. */
+    --u: min(3.3vw, max(11.5px, 1.9vw));
+    --tu: min(var(--u), calc((100vw - 2rem) / 36));
+    height: auto;
+    min-height: 100svh;
+    padding: calc(var(--header-height) + 2.5rem) 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+
+  .sea-fish,
+  .sea-eye,
+  .sea-shadow,
+  .hook,
+  .hook-line {
+    display: none;
+  }
+
+  .sea-welcome,
+  .sea-drop,
+  .profile-tag {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+
+  .profile-tag {
+    width: calc(27.1 * var(--u));
+    max-width: 100%;
+    padding-top: calc(2.45 * var(--u));
+    -webkit-mask-image: none;
+    mask-image: none;
+    /* No hook to hang from here, so no swaying. */
+    animation: none;
+  }
+
+  /* With no hook to lower it, the tag fades in and rises a little instead
+     of falling from the top of the screen. */
+  html.intro .sea-drop {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+
+  html.intro-drop .sea-drop {
+    transform: none;
+    opacity: 1;
+    transition:
+      transform 0.6s var(--drop-ease),
+      opacity 0.6s ease;
+  }
+
+  .profile-tag::before {
+    display: none;
+  }
+}
+
+/* The loading scene on an upright screen shows the ship's side of the
+   picture, so "LOADING…" moves to the middle of the window, in the sky above
+   the ship, and shrinks to fit. */
+@media (orientation: portrait) {
+  .surface-loading {
+    left: calc(50vw - var(--stage-left));
+    top: 21%;
+    width: auto;
+    height: auto;
+    font-size: min(calc(10 * var(--su)), 20vw);
+    transform: translateX(-50%);
+  }
+}

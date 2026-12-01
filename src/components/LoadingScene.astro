@@ -1,0 +1,71 @@
+---
+// The loading scene of the homepage: the sea surface with the ship, the
+// island and the angler. It sits above the underwater first screen and
+// slides away when the page "dives" (see src/styles/home.css).
+//
+// The pictures are in public/home. Positions are copied from the PowerPoint
+// slide, in percent of the scene: x and w of its width, y and h of its height.
+interface Sprite {
+  img?: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  flipH?: boolean;
+  flipV?: boolean;
+  /** Degrees, clockwise. */
+  rot?: number;
+  opacity?: number;
+}
+
+const sprites: Sprite[] = [
+  // The angler on the ship, the rod, the fishing line and the bait.
+  { img: 'angler', x: 71.9, y: 65.2, w: 4.8, h: 7.9 },
+  { x: 64.5, y: 67.6, w: 3.0, h: 18.0, flipH: true },
+  { img: 'rod', x: 67.3, y: 66.9, w: 6.0, h: 7.6, flipH: true },
+  { img: 'bait', x: 63.2, y: 84.3, w: 2.1, h: 3.4, flipH: true, rot: 9.6 },
+  // Their reflections in the water.
+  { img: 'angler', x: 71.2, y: 90.5, w: 4.8, h: 7.9, flipV: true, opacity: 0.35 },
+  { x: 65.5, y: 89.0, w: 0.8, h: 8.0, flipH: true, flipV: true, rot: 335.3, opacity: 0.2 },
+  { img: 'rod', x: 66.7, y: 89.2, w: 6.0, h: 7.6, flipH: true, flipV: true, opacity: 0.35 },
+  { img: 'bait', x: 63.5, y: 87.5, w: 2.1, h: 3.4, flipH: true, flipV: true, rot: 325.7, opacity: 0.35 },
+];
+
+// Lying on the island; drawn after the island so it is in front of it.
+const napper: Sprite = { img: 'napper', x: 29.0, y: 64.1, w: 5.2, h: 9.3, flipH: true, rot: 346.4 };
+
+const place = (s: Sprite) =>
+  [
+    `left:${s.x}%`,
+    `top:${s.y}%`,
+    `width:${s.w}%`,
+    `height:${s.h}%`,
+    `transform:rotate(${s.rot ?? 0}deg) scale(${s.flipH ? -1 : 1},${s.flipV ? -1 : 1})`,
+    s.opacity ? `opacity:${s.opacity}` : '',
+    s.img ? `background-image:url(/home/${s.img}.png)` : '',
+  ].join(';');
+---
+
+<div class="surface" aria-hidden="true">
+  <div class="surface-view">
+    <div class="surface-stage">
+      <div class="surface-ocean"></div>
+      <p class="surface-loading">LOADING…</p>
+      {
+        sprites.map((sprite) =>
+          sprite.img ? (
+            <div class="surface-sprite" style={place(sprite)} />
+          ) : (
+            <svg class="surface-line" style={place(sprite)} viewBox="0 0 368300 1231900" preserveAspectRatio="none">
+              <path d="M0 0C42333 252941 84667 505883 146050 711200 207433 916517 319617 1138767 368300 1231900" />
+            </svg>
+          )
+        )
+      }
+      <div class="surface-island"></div>
+      <div class="surface-sprite" style={place(napper)}></div>
+    </div>
+  </div>
+  <!-- The water surface seen from below; the dive passes through it. -->
+  <div class="surface-wave"></div>
+</div>

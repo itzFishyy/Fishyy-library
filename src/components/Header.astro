@@ -49,6 +49,8 @@ const isCurrent = (href: string) =>
             )
           )
         }
+        <!-- The sliding line under the links (wide screens). -->
+        <span class="nav-indicator" data-nav-indicator aria-hidden="true"></span>
       </div>
     </nav>
   </div>
@@ -73,5 +75,37 @@ const isCurrent = (href: string) =>
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') setOpen(false);
     });
+  }
+
+  // The sliding line under the links: it follows the mouse (or the Tab key)
+  // from link to link, and returns to the current page when the mouse leaves.
+  const links = header?.querySelector<HTMLElement>('.nav-links');
+  const indicator = header?.querySelector<HTMLElement>('[data-nav-indicator]');
+
+  if (links && indicator) {
+    const current = links.querySelector<HTMLElement>('a[aria-current="page"]');
+    const moveTo = (link: HTMLElement | null) => {
+      indicator.classList.toggle('is-shown', Boolean(link));
+      if (!link) return;
+      indicator.style.setProperty('--x', `${link.offsetLeft}px`);
+      indicator.style.setProperty('--w', `${link.offsetWidth}px`);
+    };
+    const linkOf = (event: Event) =>
+      event.target instanceof Element ? event.target.closest<HTMLElement>('a.nav-link') : null;
+
+    links.addEventListener('mouseover', (event) => {
+      const link = linkOf(event);
+      if (link) moveTo(link);
+    });
+    links.addEventListener('focusin', (event) => moveTo(linkOf(event) ?? current));
+    links.addEventListener('mouseleave', () => moveTo(current));
+    links.addEventListener('focusout', () => moveTo(current));
+    // Keeps it under the right link when the window or the font changes size.
+    new ResizeObserver(() => moveTo(current)).observe(links);
+
+    moveTo(current);
+    links.classList.add('has-indicator');
+    // Two frames later, so the first placement is drawn before gliding is switched on.
+    requestAnimationFrame(() => requestAnimationFrame(() => indicator.classList.add('is-ready')));
   }
 </script>

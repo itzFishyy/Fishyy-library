@@ -1,6 +1,9 @@
 ---
+import '../styles/home.css';
 import Base from '../layouts/Base.astro';
-import TerminalCard from '../components/TerminalCard.astro';
+import FishingHook from '../components/FishingHook.astro';
+import LoadingScene from '../components/LoadingScene.astro';
+import ProfileTag from '../components/ProfileTag.astro';
 import WriteupRow from '../components/WriteupRow.astro';
 import {
   buildTree,
@@ -10,7 +13,7 @@ import {
   groupByTag,
   slugify,
 } from '../lib/writeups';
-import { home, site, terminal } from '../site.config';
+import { home } from '../site.config';
 
 /** How many tag buttons show before the "more" button. */
 const TAGS_SHOWN = 12;
@@ -29,30 +32,78 @@ const tags = groupByTag(writeups).sort(byCount);
 ---
 
 <Base>
+  <Fragment slot="head">
+    <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!--
+      Plays the loading scene, starting before anything is drawn. It plays
+      when the site is opened from outside (a typed address, a bookmark, a
+      link on another site). It does not play when coming from another page of
+      this site, with the browser's Back button, for a link to a filtered
+      list or to a place further down the page, or when the visitor has asked
+      their device to reduce motion.
+    -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        if (
+          document.referrer.startsWith(location.origin) ||
+          performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+          location.search ||
+          location.hash ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          return;
+        }
+        root.classList.add('intro');
+        // Start at the top even if the browser remembers a scroll position.
+        history.scrollRestoration = 'manual';
+
+        const HOLD = 400; // how long the finished scene stays before the dive
+        const DIVE = 750; // the dive; keep equal to --dive-time in home.css
+        const DROP = 1000; // the hook coming down, plus a little margin
+        let dived = false;
+        const dive = () => {
+          if (dived) return;
+          dived = true;
+          root.classList.add('intro-dive');
+          setTimeout(() => root.classList.add('intro-drop'), DIVE);
+          setTimeout(() => {
+            root.classList.remove('intro', 'intro-dive', 'intro-drop');
+            // From here on the browser may remember the scroll position again (for the Back button).
+            history.scrollRestoration = 'auto';
+          }, DIVE + DROP);
+        };
+        // Dive a moment after the pictures have arrived, or after 4 seconds on a slow connection.
+        addEventListener('load', () => setTimeout(dive, HOLD));
+        setTimeout(dive, 4000);
+      })();
+    </script>
+  </Fragment>
+
   <!--
-    First screen: the welcome on the left, the brief introduction on the right.
-    On a narrow screen they stack, welcome first.
+    First screen: the underwater scene from the design. The fish and the
+    welcome on the left, the hook with the tag on the right. On a phone only
+    the welcome and the tag are shown, one under the other.
+    Its look and positions are in src/styles/home.css.
   -->
-  <section class="hero">
-    <div class="hero-welcome">
-      {
-        home.status && (
-          <p class="hero-status">
-            <span class="status-dot" aria-hidden="true" />
-            {home.status}
-          </p>
-        )
-      }
-      <h1>{home.heading}</h1>
-      {
-        home.roles.length > 0 && (
-          <p class="hero-role">
-            <span class="prompt" aria-hidden="true">&gt;</span>
-            <span data-typed data-roles={JSON.stringify(home.roles)}>{home.roles[0]}</span>
-            <span class="cursor" aria-hidden="true" />
-          </p>
-        )
-      }
+  <section class="sea">
+    <LoadingScene />
+    <!-- The light rays: a small file for current browsers, the original for old ones. -->
+    <picture>
+      <source srcset="/home/lightray.avif" type="image/avif" />
+      <img class="sea-rays" src="/home/lightray.png" alt="" width="1920" height="821" />
+    </picture>
+    <div class="sea-shadow" data-sea-shadow></div>
+    <!-- The fish, and its reaction to the bait being a tag. Their pictures are
+         set in home.css, so a phone, which hides them, never downloads them. -->
+    <div class="sea-fish"></div>
+    <div class="sea-eye"></div>
+
+    <div class="sea-welcome">
+      <h1>
+        <span class="sea-welcome-top">{home.welcome}</span>
+        <span class="sea-welcome-main">{home.heading}</span>
+      </h1>
       {home.intro && <p class="hero-intro">{home.intro}</p>}
       {
         total > 0 && (
@@ -63,30 +114,11 @@ const tags = groupByTag(writeups).sort(byCount);
       }
     </div>
 
-    {
-      terminal.show ? (
-        <TerminalCard />
-      ) : (
-        <aside class="me-card" aria-label={`About ${site.author}`}>
-          {home.me.greeting && <p class="me-greeting">{home.me.greeting}</p>}
-          {home.me.lines.map((line) => <p>{line}</p>)}
-          {
-            site.links.length > 0 && (
-              <p class="me-links">
-                {site.links.map((link) => <a href={link.url} rel="noopener">{link.label}</a>)}
-              </p>
-            )
-          }
-          {
-            home.me.more && (
-              <p class="me-more">
-                <a href="/about/">{home.me.more} →</a>
-              </p>
-            )
-          }
-        </aside>
-      )
-    }
+    <!-- Comes down from above after the dive: the line, the hook and the tag hanging on it. -->
+    <div class="sea-drop">
+      <FishingHook />
+      <ProfileTag />
+    </div>
   </section>
 
   <!-- Below: shelves and filter buttons in a side column, the write-ups beside them. -->
@@ -313,37 +345,14 @@ const tags = groupByTag(writeups).sort(byCount);
 </script>
 
 <script>
-  const typed = document.querySelector<HTMLElement>('[data-typed]');
-  const roles = (JSON.parse(typed?.dataset.roles ?? '[]') as string[]).filter(Boolean);
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (typed && roles.length > 1 && !reduceMotion) {
-    let role = 0;
-    let length = roles[0].length;
-    let deleting = true;
-
-    const step = () => {
-      let delay: number;
-      if (deleting) {
-        length -= 1;
-        delay = 45;
-        if (length === 0) {
-          deleting = false;
-          role = (role + 1) % roles.length;
-          delay = 350;
-        }
-      } else {
-        length += 1;
-        delay = 90;
-        if (length === roles[role].length) {
-          deleting = true;
-          delay = 2200;
-        }
-      }
-      typed.textContent = roles[role].slice(0, length);
-      window.setTimeout(step, delay);
+  // The fish's shadow fades as you scroll down. Browsers that can tie an
+  // animation to scrolling do this in home.css; this is for the others.
+  const shadow = document.querySelector<HTMLElement>('[data-sea-shadow]');
+  if (shadow && !CSS.supports('animation-timeline: scroll()')) {
+    const fade = () => {
+      shadow.style.opacity = String(Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.9)));
     };
-
-    window.setTimeout(step, 2200);
+    document.addEventListener('scroll', fade, { passive: true });
+    fade();
   }
 </script>

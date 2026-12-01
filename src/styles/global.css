@@ -11,6 +11,9 @@
 }
 
 html {
+  /* Every page keeps its scrollbar, even a short one, so nothing shifts
+     sideways when moving from page to page or when the loading scene ends. */
+  overflow-y: scroll;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 1rem);
 }
@@ -34,6 +37,20 @@ body {
 
 main {
   flex: 1;
+}
+
+/* Underwater background. Every page except the homepage has the deep part of
+   the homepage's gradient: it starts with the colour found under the
+   homepage's first screen and gets slowly darker the further down you scroll.
+   (The homepage adds its bright first screen on top: see home.css.) */
+body {
+  background-image: linear-gradient(
+    to bottom,
+    #1b365d 0,
+    #152c4d 70svh,
+    var(--color-bg) 160svh,
+    #0a1729 100%
+  );
 }
 
 h1,
@@ -112,19 +129,35 @@ img {
 
 /* Header and footer */
 
+/* The navigation bar: frosted glass (its settings are the --nav values in
+   theme.css). It stays at the top of the window while the page scrolls
+   under it, and blurs whatever is behind it. */
 .site-header {
   position: sticky;
-  top: 0;
+  top: var(--nav-gap);
   z-index: 10;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  margin: var(--nav-gap) var(--nav-gap) 0;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--nav-blur)) saturate(1.2);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--nav-radius);
+}
+
+/* A browser that cannot blur gets a nearly solid bar, so the text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header {
+    background: rgb(11 26 48 / 92%);
+  }
 }
 
 .site-header-inner {
-  max-width: var(--width-page);
-  min-height: var(--header-height);
-  margin: 0 auto;
-  padding: 0.5rem 1rem;
+  /* The site name sits near the left edge and the links near the right edge,
+     on every page. (A share of the bar's own width, never of the window's,
+     so a scrollbar cannot shift it.) */
+  min-height: calc(var(--nav-height) - 2px);
+  /* Narrow bars keep the small side space so everything fits on one line. */
+  padding: 0.5rem clamp(1rem, calc(6% - 3rem), 3rem);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -149,14 +182,62 @@ img {
 .nav-link {
   padding: 0.35rem 0.7rem;
   border-radius: var(--radius);
-  color: var(--color-text);
+  color: rgb(232 238 247 / 82%);
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 a.nav-link:hover,
 .nav-link[aria-current='page'] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: #fff;
+}
+
+/* The current page is underlined. This plain underline is what shows before
+   the sliding line below takes over (or if JavaScript is off). */
+.nav-link[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+
+.has-indicator .nav-link {
+  text-decoration: none;
+}
+
+/* The sliding line under the links. Header.astro tells it where to be
+   (--x: from the left, --w: how wide): under the link the mouse is on, or
+   under the current page when the mouse is elsewhere. */
+.nav-indicator {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.1rem;
+  width: calc(var(--w, 0px) - 1.4rem);
+  height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  transform: translateX(var(--x, 0px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-indicator.is-shown {
+  opacity: 1;
+}
+
+/* Glides only after it has been put in place once, so it does not slide in
+   from the corner when a page opens. */
+.nav-indicator.is-ready {
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link,
+  .nav-indicator.is-ready {
+    transition: none;
+  }
 }
 
 .nav-wip {
@@ -166,6 +247,7 @@ a.nav-link:hover,
 }
 
 .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -181,14 +263,15 @@ a.nav-link:hover,
   /* ".site-nav" in front so this wins over the full-size search button styled further down. */
   .site-nav .nav-search,
   .nav-toggle {
-    width: 2.5rem;
-    height: 2.5rem;
+    /* Sized so the bar is exactly --nav-height tall on phones too. */
+    width: 2.375rem;
+    height: 2.375rem;
     margin: 0;
-    padding: 0.6rem;
+    padding: 0.55rem;
     display: block;
     color: var(--color-text);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
+    background: rgb(255 255 255 / 8%);
+    border: 1px solid var(--nav-border);
     border-radius: var(--radius);
     cursor: pointer;
   }
@@ -239,9 +322,19 @@ a.nav-link:hover,
 
   .nav-links .nav-link {
     padding: 0.9rem 0.25rem;
-    background: none;
+    color: var(--color-text);
+    text-decoration: none;
     border-top: 1px solid var(--color-border);
     border-radius: 0;
+  }
+
+  /* In the list the current page is marked by colour; the sliding line is for the wide bar. */
+  .nav-links .nav-link[aria-current='page'] {
+    color: var(--color-accent);
+  }
+
+  .nav-indicator {
+    display: none;
   }
 }
 
@@ -253,63 +346,9 @@ a.nav-link:hover,
   color: var(--color-muted);
 }
 
-/* Homepage hero */
-
-.hero {
-  min-height: calc(100vh - var(--header-height));
-  max-width: var(--width-page);
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  align-items: center;
-  gap: 2.5rem;
-}
-
-/* Wide screens: the welcome on the left, the brief introduction on the right. */
-@media (min-width: 60rem) {
-  .hero {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  }
-}
+/* Homepage: the first screen's own styles are in home.css. */
 
 .scroll-hint {
-  text-decoration: none;
-}
-
-/* The brief introduction of yourself (the tag on the hook in the design). */
-.me-card {
-  width: 100%;
-  max-width: 22rem;
-  justify-self: center;
-  padding: 1.5rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-}
-
-.me-card p {
-  margin: 0.5rem 0 0;
-}
-
-.me-card .me-greeting {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.me-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-}
-
-.me-card .me-more {
-  margin-top: 1rem;
-}
-
-.me-more a {
   text-decoration: none;
 }
 
@@ -367,64 +406,6 @@ a.nav-link:hover,
   border-radius: 999px;
 }
 
-.hero-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
-  padding: 0.3rem 0.85rem;
-  font-size: 0.9rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-}
-
-.status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: #2da44e;
-}
-
-.hero h1 {
-  margin: 0.25rem 0 0.75rem;
-  font-size: clamp(2rem, 5.5vw, 3.5rem);
-}
-
-.hero-role {
-  min-height: 1.6em;
-  margin: 0 0 1rem;
-  font-family: var(--font-mono);
-  font-size: 1.1rem;
-}
-
-.hero-role .prompt {
-  margin-right: 0.5rem;
-  color: var(--color-accent);
-}
-
-.cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.1em;
-  margin-left: 0.1em;
-  vertical-align: text-bottom;
-  background: currentColor;
-  animation: blink 1.1s steps(1) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor {
-    animation: none;
-  }
-}
-
 .hero-intro {
   margin: 0 0 1.5rem;
   max-width: 36rem;
@@ -441,15 +422,15 @@ a.nav-link:hover,
   padding: 0.3rem 0.6rem;
   font: inherit;
   font-size: 0.9rem;
-  color: var(--color-muted);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid var(--nav-border);
   border-radius: var(--radius);
   cursor: pointer;
 }
 
 .nav-search:hover {
-  border-color: var(--color-accent);
+  border-color: rgb(255 255 255 / 45%);
 }
 
 .search-icon {
@@ -466,130 +447,6 @@ kbd {
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: 5px;
-}
-
-/* Terminal card */
-
-.terminal {
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  color: var(--color-terminal-text);
-  background: var(--color-terminal-bg);
-  border: 1px solid var(--color-terminal-border);
-  border-radius: 12px;
-}
-
-.terminal-bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.7rem 0.9rem;
-  background: var(--color-terminal-bar);
-  border-bottom: 1px solid var(--color-terminal-border);
-}
-
-.terminal-dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-}
-
-.terminal-title {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 0.8rem;
-  color: var(--color-terminal-muted);
-  pointer-events: none;
-}
-
-.terminal-body {
-  padding: 1.25rem;
-}
-
-.terminal-profile {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-terminal-border);
-}
-
-.terminal-avatar {
-  flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
-  display: grid;
-  place-items: center;
-  object-fit: cover;
-  font-size: 1.5rem;
-  font-weight: 700;
-  background: var(--color-terminal-bar);
-  border: 1px solid var(--color-terminal-border);
-  border-radius: 10px;
-}
-
-.terminal-name {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.terminal-handle {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--color-terminal-key);
-}
-
-.terminal-line {
-  margin: 0.6rem 0 0.2rem;
-}
-
-.terminal-line::before,
-.terminal-end::before {
-  content: '$';
-  margin-right: 0.75rem;
-  color: var(--color-terminal-prompt);
-}
-
-.terminal-output {
-  margin: 0;
-  color: var(--color-terminal-muted);
-}
-
-.terminal-info {
-  margin: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.1rem 1rem;
-}
-
-.terminal-info dt,
-.terminal-focus {
-  color: var(--color-terminal-key);
-}
-
-.terminal-info dd {
-  margin: 0;
-  color: var(--color-terminal-muted);
-}
-
-.terminal-focus {
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 1rem;
-  list-style: none;
-}
-
-.terminal-end {
-  margin: 0.6rem 0 0;
 }
 
 /* Search pop-up */
