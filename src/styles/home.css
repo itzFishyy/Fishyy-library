@@ -79,6 +79,11 @@ body:has(.sea) {
     var(--color-bg) 260svh,
     #0a1729 100%
   );
+  /* The fish's shadow is taller than the first screen. On a short page (few
+     or no write-ups) it would reach past the footer and make the page longer
+     than its content, leaving a strip with nothing in it at the very bottom.
+     This cuts the shadow off where the page ends. */
+  overflow-y: clip;
 }
 
 /* Light rays: a see-through picture over the gradient. It keeps its

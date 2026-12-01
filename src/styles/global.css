@@ -51,6 +51,9 @@ body {
     var(--color-bg) 160svh,
     #0a1729 100%
   );
+  /* Drawn once. If the window ever shows more than the page (it should not),
+     the plain dark colour fills the rest, never a second copy of the gradient. */
+  background-repeat: no-repeat;
 }
 
 h1,
