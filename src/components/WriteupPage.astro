@@ -26,7 +26,9 @@ interface Props {
 const { entry, newer, older, related } = Astro.props;
 const { title, category, tags, date, difficulty, description, draft } = entry.data;
 const { Content, headings } = await render(entry);
-const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const toc = headings.filter((heading) => heading.depth <= 3);
+// Indents count from the biggest heading the write-up uses, so "#" and "##" styles both start at the edge.
+const topDepth = Math.min(...toc.map((heading) => heading.depth));
 const folders = foldersOf(entry);
 ---
 
@@ -36,19 +38,53 @@ const folders = foldersOf(entry);
   currentSlug={writeupSlug(entry)}
   openPath={folders.at(-1)?.path}
 >
-  <div class:list={['post', { 'has-toc': toc.length > 0 }]}>
+  <div class="post" data-post>
     {
       toc.length > 0 && (
-        <nav class="toc toc-side" aria-label="Table of contents">
-          <p class="toc-title">Contents</p>
-          <ol>
-            {toc.map((heading) => (
-              <li class={`depth-${heading.depth}`}>
-                <a href={`#${heading.slug}`}>{heading.text}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <>
+          <!-- Keeps the contents list open before the page is drawn if you pinned it earlier. -->
+          <script is:inline>
+            try {
+              if (localStorage.getItem('toc-pinned') === '1') {
+                document.currentScript.parentElement.classList.add('toc-pinned');
+              }
+            } catch (e) {}
+          </script>
+
+          <aside class="toc">
+            <!-- One dash per heading. Hovering it opens the list. -->
+            <div class="toc-rail" aria-hidden="true">
+              {toc.map((heading) => (
+                <span class={`level-${heading.depth - topDepth}`} />
+              ))}
+            </div>
+            <nav id="toc-panel" class="toc-panel" aria-label="Table of contents">
+              <div class="toc-head">
+                <p class="toc-title">Table of Contents</p>
+                <button class="toc-pin" type="button" data-toc-pin aria-pressed="false" aria-label="Keep the table of contents open" title="Pin">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 14v7"></path>
+                    <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"></path>
+                  </svg>
+                </button>
+              </div>
+              <ol data-toc-list>
+                {toc.map((heading) => (
+                  <li class={`level-${heading.depth - topDepth}`}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+
+          <!-- Screens too narrow for the rail get a round button instead. -->
+          <button class="toc-fab" type="button" data-toc-fab aria-controls="toc-panel" aria-expanded="false" aria-label="Table of contents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h10M4 18h13"></path>
+            </svg>
+          </button>
+        </>
       )
     }
 
@@ -79,22 +115,6 @@ const folders = foldersOf(entry);
           )
         }
       </header>
-
-      {
-        // The same contents list, folded into a box, for screens too narrow for a third column.
-        toc.length > 0 && (
-          <details class="toc toc-inline">
-            <summary class="toc-title">Contents</summary>
-            <ol>
-              {toc.map((heading) => (
-                <li class={`depth-${heading.depth}`}>
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )
-      }
 
       <div class="prose">
         <Content />
@@ -138,3 +158,79 @@ const folders = foldersOf(entry);
     </article>
   </div>
 </Library>
+
+<script>
+  // The table of contents: marks the section being read, remembers the pin,
+  // and opens from the round button on narrow screens.
+  const post = document.querySelector<HTMLElement>('[data-post]');
+  const list = post?.querySelector<HTMLElement>('[data-toc-list]');
+
+  if (post && list) {
+    const links = [...list.querySelectorAll('a')];
+    const dashes = [...post.querySelectorAll('.toc-rail span')];
+    const headings = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    );
+    const pin = post.querySelector<HTMLElement>('[data-toc-pin]');
+    const fab = post.querySelector<HTMLElement>('[data-toc-fab]');
+    let current = -1;
+
+    const mark = () => {
+      // A heading counts as "being read" once it reaches the line where a clicked link would put it.
+      const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 8;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const now = atBottom
+        ? headings.length - 1
+        : headings.findLastIndex((heading) => heading && heading.getBoundingClientRect().top <= line);
+      if (now === current) return;
+      links[current]?.removeAttribute('aria-current');
+      dashes[current]?.classList.remove('current');
+      current = now;
+      links[current]?.setAttribute('aria-current', 'true');
+      dashes[current]?.classList.add('current');
+      reveal();
+    };
+
+    // Keeps the marked line in view inside a long list, without moving the page itself.
+    const reveal = () => {
+      const link = links[current];
+      if (!link) return;
+      const top = link.offsetTop;
+      const bottom = top + link.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    };
+
+    document.addEventListener('scroll', mark, { passive: true });
+    window.addEventListener('resize', mark);
+    mark();
+
+    const showPin = () => pin?.setAttribute('aria-pressed', String(post.classList.contains('toc-pinned')));
+    pin?.addEventListener('click', () => {
+      const pinned = post.classList.toggle('toc-pinned');
+      try {
+        localStorage.setItem('toc-pinned', pinned ? '1' : '0');
+      } catch {
+        // Private windows may block storage; the pin still works for this page.
+      }
+      showPin();
+    });
+    showPin();
+
+    const setOpen = (open: boolean) => {
+      post.classList.toggle('toc-open', open);
+      fab?.setAttribute('aria-expanded', String(open));
+      if (open) reveal();
+    };
+    fab?.addEventListener('click', () => setOpen(!post.classList.contains('toc-open')));
+    // Choosing a heading, clicking elsewhere or pressing Escape closes the pop-up list.
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-toc-fab]')) return;
+      if (!target?.closest('.toc-panel') || target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    });
+  }
+</script>

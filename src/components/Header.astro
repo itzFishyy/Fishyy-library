@@ -9,7 +9,7 @@ const isCurrent = (href: string) =>
     : path.startsWith(href) || (href === '/writeups/' && path.startsWith('/folders/'));
 ---
 
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="site-header-inner">
     <a class="brand" href="/">{site.title}</a>
     <nav class="site-nav" aria-label="Main">
@@ -22,23 +22,56 @@ const isCurrent = (href: string) =>
         <span>Search</span>
         <kbd>Ctrl K</kbd>
       </button>
-      {
-        nav.map((item) =>
-          item.href ? (
-            <a
-              class="nav-link"
-              href={item.href}
-              aria-current={isCurrent(item.href) ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ) : (
-            <span class="nav-link nav-wip" title="Work in progress">
-              {item.label}
-            </span>
+      <!-- Phones only: opens and closes the list of pages. -->
+      <button class="nav-toggle" type="button" data-nav-toggle aria-controls="nav-links" aria-expanded="false" aria-label="Menu">
+        <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+      <div id="nav-links" class="nav-links">
+        {
+          nav.map((item) =>
+            item.href ? (
+              <a
+                class="nav-link"
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <span class="nav-link nav-wip" title="Work in progress">
+                {item.label}
+              </span>
+            )
           )
-        )
-      }
+        }
+      </div>
     </nav>
   </div>
 </header>
+
+<script>
+  // The phone menu: the button opens the list of pages; the X, a tap
+  // anywhere else or the Escape key closes it.
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = header?.querySelector<HTMLElement>('[data-nav-toggle]');
+
+  if (header && toggle) {
+    const setOpen = (open: boolean) => {
+      header.classList.toggle('nav-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-nav-toggle]')) setOpen(!header.classList.contains('nav-open'));
+      else if (!target?.closest('.nav-links')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    });
+  }
+</script>

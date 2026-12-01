@@ -165,19 +165,83 @@ a.nav-link:hover,
   user-select: none;
 }
 
-/* On a phone the navigation bar needs two lines, so it scrolls away with
-   the page instead of staying on top and covering a fifth of the screen. */
-@media (max-width: 40rem) {
-  html {
-    scroll-padding-top: 1rem;
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav-toggle {
+  display: none;
+}
+
+/* Phones: the pages fold into a menu button, and search shrinks to its icon,
+   so the bar fits on one line and can stay at the top. */
+@media (max-width: 47.99rem) {
+  /* ".site-nav" in front so this wins over the full-size search button styled further down. */
+  .site-nav .nav-search,
+  .nav-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    padding: 0.6rem;
+    display: block;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
   }
 
-  .site-header {
-    position: static;
+  .nav-search span,
+  .nav-search kbd,
+  .nav-toggle .icon-close,
+  .nav-open .nav-toggle .icon-open {
+    display: none;
   }
 
-  .nav-link {
-    padding: 0.35rem 0.5rem;
+  .nav-search svg,
+  .nav-toggle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .nav-open .nav-toggle .icon-close {
+    display: block;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - var(--header-height));
+    padding: 0 1rem;
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 12px 24px var(--color-backdrop);
+  }
+
+  .nav-links .nav-link:first-child {
+    border-top: 0;
+  }
+
+  .nav-open .nav-links {
+    display: flex;
+  }
+
+  .nav-links .nav-link {
+    padding: 0.9rem 0.25rem;
+    background: none;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
   }
 }
 
@@ -386,12 +450,6 @@ a.nav-link:hover,
 
 .nav-search:hover {
   border-color: var(--color-accent);
-}
-
-@media (max-width: 40rem) {
-  .nav-search kbd {
-    display: none;
-  }
 }
 
 .search-icon {
@@ -1254,46 +1312,220 @@ kbd {
 .post {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
 }
 
-/* The contents list is a folding box above the text... */
-.toc-side {
-  display: none;
+/* Table of contents.
+   Wide screens: a rail of dashes on the right edge. Hovering it opens the
+   list over the text; the pin keeps the list open beside the text.
+   Narrow screens: a round button in the corner opens the list. */
+
+.toc-panel {
+  display: flex;
+  flex-direction: column;
+  width: 16rem;
+  padding: 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
 }
 
-.toc-inline {
-  max-width: var(--width-text);
-  margin: 1.25rem 0;
+.toc-head {
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.toc-inline > summary {
+.toc-title {
   margin: 0;
+  padding-left: 0.6rem;
+  font-weight: 700;
+}
+
+.toc-pin {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.3rem;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-radius: 4px;
   cursor: pointer;
 }
 
-.toc-inline[open] > summary {
-  margin-bottom: 0.5rem;
+.toc-pin:hover {
+  color: var(--color-text);
+  background: var(--color-accent-soft);
 }
 
-/* ...and a third column once the screen is wide enough for one. */
-@media (min-width: 80rem) {
-  .post.has-toc {
-    grid-template-columns: minmax(0, 1fr) 14rem;
+.toc-pin[aria-pressed='true'] {
+  color: var(--color-accent);
+}
+
+.toc-pin[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.toc-pin svg,
+.toc-fab svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.toc-panel ol {
+  /* The script measures each link from the top of this box. */
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.toc-panel a {
+  display: block;
+  padding: 0.35rem 0.6rem;
+  color: var(--color-muted);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+}
+
+.toc-panel .level-1 a {
+  padding-left: 1.4rem;
+}
+
+.toc-panel .level-2 a {
+  padding-left: 2.2rem;
+}
+
+.toc-panel a:hover {
+  color: var(--color-text);
+}
+
+/* The section being read. */
+.toc-panel a[aria-current] {
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+  border-left-color: var(--color-accent);
+}
+
+.toc-fab {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .post {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
   }
 
-  .toc-side {
-    display: block;
+  .toc {
     order: 2;
     position: sticky;
     top: calc(var(--header-height) + 1rem);
     align-self: start;
-    max-height: calc(100vh - var(--header-height) - 2rem);
-    overflow-y: auto;
+    height: calc(100vh - var(--header-height) - 2rem);
+    display: flex;
+    flex-direction: row-reverse;
   }
 
-  .toc-inline {
+  .toc-rail {
+    width: 1.5rem;
+    padding: 0.75rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45rem;
+    overflow: hidden;
+  }
+
+  .toc-rail span {
+    flex: none;
+    width: 0.6rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-border);
+  }
+
+  .toc-rail .level-0 {
+    width: 1rem;
+  }
+
+  .toc-rail .current {
+    background: var(--color-accent);
+  }
+
+  /* Faded out, not removed, so the Tab key can still reach the links (which opens it). */
+  .toc-panel {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    max-height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    box-shadow: 0 8px 24px var(--color-backdrop);
+  }
+
+  .toc:hover .toc-panel,
+  .toc:focus-within .toc-panel,
+  .toc-pinned .toc-panel {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .toc-pinned .toc-panel {
+    position: static;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .toc-rail,
+  .toc-pin {
     display: none;
+  }
+
+  .toc-fab {
+    display: block;
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 20;
+    width: 3rem;
+    height: 3rem;
+    padding: 0.8rem;
+    color: var(--color-button-text);
+    background: var(--color-button);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px var(--color-backdrop);
+    cursor: pointer;
+  }
+
+  .toc-panel {
+    display: none;
+    position: fixed;
+    right: 1rem;
+    bottom: 4.75rem;
+    z-index: 20;
+    width: min(18rem, calc(100vw - 2rem));
+    max-height: min(70vh, 28rem);
+    box-shadow: 0 8px 24px var(--color-backdrop);
+  }
+
+  .toc-open .toc-panel {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-panel {
+    transition: none;
   }
 }
 
@@ -1301,41 +1533,6 @@ kbd {
   margin: 0.25rem 0 0.5rem;
   font-size: clamp(1.8rem, 5vw, 2.5rem);
   overflow-wrap: anywhere;
-}
-
-.toc {
-  padding: 1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-size: 0.9rem;
-}
-
-.toc-title {
-  margin: 0 0 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.toc ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.toc li {
-  margin: 0.3rem 0;
-}
-
-.toc li.depth-3 {
-  padding-left: 1rem;
-}
-
-.toc a {
-  text-decoration: none;
 }
 
 .prose {

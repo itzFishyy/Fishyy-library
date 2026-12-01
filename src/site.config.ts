@@ -101,7 +101,7 @@ export const wip = {
 
 /** What the Writeups page shows on its right side before a write-up is picked. */
 export const writeupsPage = {
-  heading: 'Writeups',
+  heading: 'Write-ups',
   intro: 'Pick a write-up from the folders, or start with one of the newest.',
   /** How many of the newest write-ups are listed. */
   recentCount: 5,
@@ -110,7 +110,7 @@ export const writeupsPage = {
 /** The navigation bar. An item without `href` is shown but does nothing when clicked. */
 export const nav: { label: string; href?: string }[] = [
   { label: 'Home', href: '/' },
-  { label: 'Writeups', href: '/writeups/' },
+  { label: 'Write-ups', href: '/writeups/' },
   { label: 'Archive', href: '/archive/' },
   { label: 'About', href: '/about/' },
   { label: '????', href: '/wip/' },
