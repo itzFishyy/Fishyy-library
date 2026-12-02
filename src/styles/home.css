@@ -32,9 +32,9 @@
   --side: max(0px, calc((100vw - 200svh) / 2));
   /* How far the two sides are pulled in towards the middle, in slide units:
      the fish with its shadow and the welcome, and the hook with its tag.
-     0 and 0 is exactly where the slide has them; bigger numbers bring them
-     closer together. */
-  --closer-left: 4;
+     0 is exactly where the slide has them; bigger numbers bring them closer
+     together. (The slide already has the fish well in from the edge.) */
+  --closer-left: 0;
   --closer-right: 2;
   --left-edge: calc(var(--side) + var(--closer-left) * var(--u));
   --right-edge: calc(var(--side) + var(--closer-right) * var(--u));
@@ -103,37 +103,49 @@ body:has(.sea) {
   user-select: none;
 }
 
-/* The fish's shadow: the tilted dark shape behind the fish and the welcome.
-   The outline is the slide's shape, corner by corner. */
+/* The fish's shadow: the dark shape that starts behind the fish and leans
+   down to the left, with the welcome inside it. The outline is the slide's
+   shape, corner by corner, placed by the fish exactly as in the slide (its
+   odd corners at the top are hidden behind the fish). */
 .sea-shadow {
   position: absolute;
   z-index: -1;
-  left: calc(var(--left-edge) - 3.3 * var(--u));
-  top: calc(var(--stage-top) + 14.6 * var(--u));
-  width: calc(45.2 * var(--u));
-  height: calc(70.7 * var(--u));
-  /* See-through, so the water and the light show through it: faint near the
-     surface, darker further down, then fading out below the first screen. */
+  left: calc(var(--left-edge) - 22.44 * var(--u));
+  /* Where the shadow starts, and how far it is from there to the bottom of
+     the first screen. */
+  --shadow-top: calc(var(--stage-top) + 14.9 * var(--u));
+  --shadow-reach: calc(100svh - var(--shadow-top));
+  top: var(--shadow-top);
+  width: calc(72.28 * var(--u));
+  height: calc(73.11 * var(--u));
+  /* See-through near the fish, so the water and the light show through it.
+     It gets darker as it nears the bottom of the first screen, where it
+     becomes exactly the page's own colour at that depth (#1b365d) and so
+     melts into the background just above the write-ups. Nothing of it is
+     left below that. */
   background: linear-gradient(
-    185deg,
-    rgb(6 22 44 / 14%) 0%,
-    rgb(6 22 44 / 34%) 30%,
-    rgb(6 22 44 / 55%) 60%,
-    rgb(6 22 44 / 0%) 100%
+    to bottom,
+    rgb(27 54 93 / 16%) 0,
+    rgb(27 54 93 / 34%) calc(var(--shadow-reach) * 0.5),
+    rgb(27 54 93 / 66%) calc(var(--shadow-reach) * 0.8),
+    #1b365d var(--shadow-reach),
+    rgb(27 54 93 / 0%) calc(var(--shadow-reach) + 8svh)
   );
   clip-path: polygon(
-    0.04% 100%,
-    12.7% 7.64%,
-    13.38% 2.69%,
-    24.25% 8.27%,
-    42.72% 9.31%,
-    43.23% 5.63%,
-    47.23% 5.86%,
-    48.03% 0.03%,
-    65.38% 0.99%,
-    64.58% 6.83%,
-    100% 8.81%,
-    87.54% 100%
+    67.5% 0%,
+    78.91% 5.26%,
+    78.51% 6.11%,
+    86.71% 9.89%,
+    89.5% 3.98%,
+    100% 8.82%,
+    98.16% 12.73%,
+    99.06% 13.14%,
+    58.09% 100%,
+    0% 100%,
+    46.08% 2.16%,
+    49.38% 3.68%,
+    49.34% 3.76%,
+    62.8% 9.96%
   );
   pointer-events: none;
 }
@@ -163,15 +175,15 @@ body:has(.sea) {
 
 .sea-fish {
   background-image: url('/home/salmon.png');
-  left: calc(var(--left-edge) + 2.7 * var(--u));
-  top: calc(var(--stage-top) + 2.31 * var(--u));
-  width: calc(39.1 * var(--u));
-  height: calc(39.1 * var(--u));
+  left: calc(var(--left-edge) + 10.69 * var(--u));
+  top: calc(var(--stage-top) + 2.28 * var(--u));
+  width: calc(39.15 * var(--u));
+  height: calc(39.15 * var(--u));
 }
 
 .sea-eye {
   background-image: url('/home/eye.webp');
-  left: calc(var(--left-edge) + 32.62 * var(--u));
+  left: calc(var(--left-edge) + 40.63 * var(--u));
   top: calc(var(--stage-top) + 17.82 * var(--u));
   width: calc(4.22 * var(--u));
   height: calc(6.47 * var(--u));
@@ -180,13 +192,17 @@ body:has(.sea) {
 /* The welcome: an outlined line on top, a solid white line under it. */
 .sea-welcome {
   position: absolute;
-  left: calc(var(--left-edge) + 1.9 * var(--u));
-  top: calc(var(--stage-top) + 33.65 * var(--u));
-  width: calc(36.4 * var(--u));
+  /* Inside the shadow, as in the slide. The box is as wide as the heading;
+     the small lines under it are centred below the heading. */
+  left: calc(var(--left-edge) + 5.25 * var(--u));
+  top: calc(var(--stage-top) + 31.39 * var(--u));
+  width: max-content;
   text-align: center;
 }
 
 .sea-welcome h1 {
+  /* The two lines start at the same place on the left, as in the slide. */
+  text-align: left;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
@@ -675,6 +691,11 @@ html.intro-drop .site-header {
     position: static;
     width: auto;
     height: auto;
+  }
+
+  /* Centred on phones, where there is no shadow to line up with. */
+  .sea-welcome h1 {
+    text-align: center;
   }
 
   .profile-tag {
