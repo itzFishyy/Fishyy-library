@@ -58,7 +58,7 @@ const tags = groupByTag(writeups).sort(byCount);
         // Start at the top even if the browser remembers a scroll position.
         history.scrollRestoration = 'manual';
 
-        const HOLD = 400; // how long the finished scene stays before the dive
+        const HOLD = 500; // how long the finished scene stays before the dive
         const DIVE = 750; // the dive; keep equal to --dive-time in home.css
         const DROP = 1000; // the hook coming down, plus a little margin
         let dived = false;
