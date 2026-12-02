@@ -49,9 +49,9 @@ export const home = {
    */
   me: {
     /** Its first line. */
-    greeting: "Hey, It's me, It's Fishity",
+    greeting: "Fishyy",
     /** A few short lines, one paragraph each. */
-    lines: ["I'm Fishyy. I play CTFs and keep my write-ups in this library."],
+    lines: ["Hey, It's me, it's Fishity."],
     /** The link to the About page under it. Empty = hidden. */
     more: 'About me',
   },
@@ -62,17 +62,17 @@ export const wip = {
   /** The big line. */
   heading: 'No one is here but us, fishes!',
   /** Optional lines under it, one paragraph each, e.g. ['First line.', 'Second line.']. */
-  lines: [] as string[],
+  lines: ["really, nothing is here...yet."] as string[],
   /** The name shown next to the progress bar. */
   label: '????.1',
   /** How full the progress bar is, from 0 to 100. */
-  progress: 30,
+  progress: 35,
 };
 
 /** What the Writeups page shows on its right side before a write-up is picked. */
 export const writeupsPage = {
   heading: 'Write-ups',
-  intro: 'Pick a write-up from the folders, or start with one of the newest.',
+  intro: 'Latest write-up:',
   /** How many of the newest write-ups are listed. */
   recentCount: 5,
 };
