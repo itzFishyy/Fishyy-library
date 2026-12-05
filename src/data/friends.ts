@@ -1,27 +1,36 @@
-// Your teammates and friends, shown on the About page grouped by role.
+// Your friends, shown as a list on the About page, in the order written here.
 //
 // To add someone, copy one of the example lines below into the list
 // (without the leading "//") and change the details:
 //
-//   { name: 'Alice', role: 'Web', url: 'https://alice.example.com' },
-//   { name: 'Bob', role: 'Pwn', url: 'https://github.com/bob', note: 'Heap wizard' },
-//   { name: 'Carol', role: 'Crypto' },
+//   { name: 'Alice', avatar: 'alice.png', note: 'Solves web faster than I can read it', url: 'https://alice.example.com' },
+//   { name: 'Bob', avatar: 'https://github.com/bob.png', note: 'Heap wizard' },
+//   { name: 'Carol' },
 //
-// - name: what to call them (required)
-// - role: their CTF specialty, e.g. Web, Pwn, Crypto, Reverse, Forensics (required)
-// - url:  link to their library, blog or profile (optional)
-// - note: a short line shown next to their name (optional)
+// - name:   what to call them (required)
+// - avatar: their profile picture (optional). Either the name of a picture
+//           you saved in the folder src/assets/friends, or a web address of
+//           a picture that is already online. Square pictures look best.
+//           Without one, a circle with the first letter of their name shows.
+// - note:   a short line shown under their name (optional)
+// - url:    link to their library, blog or profile (optional). With one,
+//           their whole card can be clicked: picture, name and note.
 //
-// People with the same role are grouped together. Roles appear in the
-// order they first show up in this list. While the list is empty, the
-// section shows "Have none yet :(".
+// While the list is empty, the section shows "Have none yet :(".
 
 export interface Friend {
   name: string;
-  role: string;
-  url?: string;
+  avatar?: string;
   note?: string;
+  url?: string;
 }
 
 export const friends: Friend[] = [
 ];
+
+// Friends you are only trying out: a file named friends.local.ts next to this
+// one, with its own list. That file stays on this computer (it is never sent
+// to GitHub), so those friends show in the local preview and not on the live
+// site. To publish one, move their line from that file into the list above.
+const tryouts = import.meta.glob<{ default: Friend[] }>('./friends.local.ts', { eager: true });
+friends.push(...Object.values(tryouts).flatMap((file) => file.default));

@@ -11,9 +11,17 @@ const tagList = z
   )
   .transform((tags) => [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))]);
 
+// A write-up's thumbnail is either a web address, or the name of a picture
+// saved in the same folder as the write-up ("cookie-jar.png"). A bare file
+// name gets "./" put in front, which is how a file next to the write-up is
+// looked up.
+const isWebAddress = (value: string) => /^https?:\/\//i.test(value);
+const besideTheWriteup = (value: unknown) =>
+  typeof value === 'string' && !isWebAddress(value) && !/^\.{0,2}\//.test(value) ? `./${value}` : value;
+
 const writeups = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/writeups' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     /** Challenge name. */
     title: z.string(),
     // Where a write-up belongs (Competitions, Learning & Practice, which event
@@ -33,6 +41,12 @@ const writeups = defineCollection({
     description: z.string().optional(),
     /** Drafts show up while previewing on your computer but are left out of the published site. */
     draft: z.boolean().default(false),
+    /**
+     * Optional picture shown beside the write-up on the homepage and under
+     * "Latest" on the Write-ups page: a file in the write-up's own folder, or
+     * a web address. Leave the line out for no picture.
+     */
+    thumbnail: z.preprocess(besideTheWriteup, z.union([z.string().refine(isWebAddress), image()])).optional(),
   }),
 });
 

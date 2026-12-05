@@ -46,8 +46,8 @@ main {
 body {
   background-image: linear-gradient(
     to bottom,
-    #1b365d 0,
-    #152c4d 70svh,
+    var(--water-deep) 0,
+    var(--water-deeper) 70svh,
     var(--color-bg) 160svh,
     #0a1729 100%
   );
@@ -86,6 +86,104 @@ img {
 
 .muted {
   color: var(--color-muted);
+}
+
+/* Bubbles: tiny dots drifting slowly up behind every page (the pieces are
+   made by src/components/Bubbles.astro; the settings are the --bubble values
+   in theme.css). The layer is fixed to the window, sits above the page's
+   background and below everything else, and can never be clicked. */
+.bubbles {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Each bubble is two parts: this one rises, the dot inside it sways. Two
+   separate, unhurried movements give a path that never repeats exactly. */
+.bubble {
+  position: absolute;
+  top: 0;
+  /* Only used by browsers that cannot do the scrolling rule below (see Bubbles.astro). */
+  translate: 0 calc(-1 * var(--scrolled, 0px));
+  animation: bubble-rise var(--rise) linear var(--start) infinite;
+}
+
+/* The bubbles belong to the water: scrolling down the page slides them up
+   with it, at the same speed as the text, while they keep rising. Every
+   "100vh + 32px" of scrolling (one window, plus the bubble's margins above
+   and below) brings them back to where they started, and each bubble has a
+   twin one window below it (see ".bubble i"), so one that leaves at the top
+   is followed in at the bottom and the water is never empty. 500 windows is
+   far more than any page is long. */
+@supports (animation-timeline: scroll()) {
+  .bubble {
+    animation:
+      bubble-rise var(--rise) linear var(--start) infinite,
+      bubble-scroll linear 500 both;
+    animation-timeline: auto, scroll(root);
+    animation-range:
+      normal,
+      0 calc(500 * (100vh + 32px));
+  }
+}
+
+@keyframes bubble-scroll {
+  to {
+    translate: 0 calc(-100vh - 32px);
+  }
+}
+
+.bubble i {
+  display: block;
+  width: calc(var(--size) * var(--bubble-size));
+  height: calc(var(--size) * var(--bubble-size));
+  background: rgb(222 240 255);
+  /* The twin: the same dot again, one window (and margins) further down. */
+  box-shadow: 0 calc(100vh + 32px) rgb(222 240 255);
+  border-radius: 50%;
+  opacity: calc(var(--alpha) * var(--bubble-opacity));
+  animation: bubble-sway var(--sway-time) ease-in-out var(--sway-start) infinite alternate;
+}
+
+/* From just below the window to just above it, so a bubble is never seen
+   appearing or vanishing. */
+@keyframes bubble-rise {
+  from {
+    transform: translateY(calc(100vh + 16px));
+  }
+
+  to {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes bubble-sway {
+  from {
+    transform: translateX(calc(var(--sway) * var(--bubble-sway) * -1));
+  }
+
+  to {
+    transform: translateX(calc(var(--sway) * var(--bubble-sway)));
+  }
+}
+
+/* Reduced motion: no rising and no swaying. The bubbles are spread over the
+   window and only move with the page as you scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .bubble i {
+    animation: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .bubble {
+      animation: bubble-scroll linear 500 both;
+      animation-timeline: scroll(root);
+      animation-range: 0 calc(500 * (100vh + 32px));
+    }
+  }
 }
 
 .visually-hidden {
@@ -136,6 +234,9 @@ img {
    theme.css). It stays at the top of the window while the page scrolls
    under it, and blurs whatever is behind it. */
 .site-header {
+  /* The bar does not grow with the rest of the site (see --site-scale in
+     theme.css): every size in it is counted in --base-rem. */
+  font-size: var(--base-rem);
   position: sticky;
   top: var(--nav-gap);
   z-index: 10;
@@ -160,17 +261,17 @@ img {
      so a scrollbar cannot shift it.) */
   min-height: calc(var(--nav-height) - 2px);
   /* Narrow bars keep the small side space so everything fits on one line. */
-  padding: 0.5rem clamp(1rem, calc(6% - 3rem), 3rem);
+  padding: calc(0.5 * var(--base-rem)) clamp(calc(1 * var(--base-rem)), calc(6% - calc(3 * var(--base-rem))), calc(3 * var(--base-rem)));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 1.5rem;
+  gap: calc(0.25 * var(--base-rem)) calc(1.5 * var(--base-rem));
 }
 
 .brand {
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: calc(1.1 * var(--base-rem));
   color: var(--color-text);
   text-decoration: none;
 }
@@ -179,11 +280,11 @@ img {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--base-rem));
 }
 
 .nav-link {
-  padding: 0.35rem 0.7rem;
+  padding: calc(0.35 * var(--base-rem)) calc(0.7 * var(--base-rem));
   border-radius: var(--radius);
   color: rgb(232 238 247 / 82%);
   text-decoration: none;
@@ -212,9 +313,9 @@ a.nav-link:hover,
    under the current page when the mouse is elsewhere. */
 .nav-indicator {
   position: absolute;
-  left: 0.7rem;
-  bottom: 0.1rem;
-  width: calc(var(--w, 0px) - 1.4rem);
+  left: calc(0.7 * var(--base-rem));
+  bottom: calc(0.1 * var(--base-rem));
+  width: calc(var(--w, 0px) - calc(1.4 * var(--base-rem)));
   height: 2px;
   background: #fff;
   border-radius: 2px;
@@ -253,7 +354,7 @@ a.nav-link:hover,
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--base-rem));
 }
 
 .nav-toggle {
@@ -267,10 +368,10 @@ a.nav-link:hover,
   .site-nav .nav-search,
   .nav-toggle {
     /* Sized so the bar is exactly --nav-height tall on phones too. */
-    width: 2.375rem;
-    height: 2.375rem;
+    width: calc(2.375 * var(--base-rem));
+    height: calc(2.375 * var(--base-rem));
     margin: 0;
-    padding: 0.55rem;
+    padding: calc(0.55 * var(--base-rem));
     display: block;
     color: var(--color-text);
     background: rgb(255 255 255 / 8%);
@@ -304,7 +405,7 @@ a.nav-link:hover,
     left: 0;
     right: 0;
     max-height: calc(100vh - var(--header-height));
-    padding: 0 1rem;
+    padding: 0 calc(1 * var(--base-rem));
     overflow-y: auto;
     flex-direction: column;
     align-items: stretch;
@@ -324,7 +425,7 @@ a.nav-link:hover,
   }
 
   .nav-links .nav-link {
-    padding: 0.9rem 0.25rem;
+    padding: calc(0.9 * var(--base-rem)) calc(0.25 * var(--base-rem));
     color: var(--color-text);
     text-decoration: none;
     border-top: 1px solid var(--color-border);
@@ -418,13 +519,13 @@ a.nav-link:hover,
 
 /* The search button in the navigation bar; it opens the search pop-up. */
 .nav-search {
-  margin-right: 0.5rem;
+  margin-right: calc(0.5 * var(--base-rem));
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.6rem;
+  gap: calc(0.5 * var(--base-rem));
+  padding: calc(0.3 * var(--base-rem)) calc(0.6 * var(--base-rem));
   font: inherit;
-  font-size: 0.9rem;
+  font-size: calc(0.9 * var(--base-rem));
   color: var(--color-text);
   background: rgb(255 255 255 / 8%);
   border: 1px solid var(--nav-border);
@@ -438,8 +539,14 @@ a.nav-link:hover,
 
 .search-icon {
   flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: calc(1.1 * var(--base-rem));
+  height: calc(1.1 * var(--base-rem));
+}
+
+/* The key hint inside the search button keeps the bar's size too. */
+.nav-search kbd {
+  padding: calc(0.1 * var(--base-rem)) calc(0.4 * var(--base-rem));
+  font-size: calc(0.75 * var(--base-rem));
 }
 
 kbd {
@@ -603,6 +710,50 @@ kbd {
 
 .row-list > li:first-child .row {
   border-top: 0;
+}
+
+/* A write-up with a thumbnail: the picture on the left, the text beside it.
+   (A write-up without one looks the same as before.) */
+.row.has-thumb {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.row-thumb {
+  flex: none;
+  width: 11rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.row-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Narrow screens: the picture goes above the text. */
+@media (max-width: 40rem) {
+  .row.has-thumb {
+    display: block;
+  }
+
+  .row-thumb {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    margin-bottom: 0.6rem;
+  }
 }
 
 .row-title {
@@ -884,35 +1035,106 @@ kbd {
 
 /* Friends */
 
-.friend-role {
-  margin: 1.25rem 0 0.5rem;
-  font-size: 1.05rem;
-}
-
+/* One friend per line: the profile picture, then the name with the note
+   under it. */
 .friend-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 0.75rem;
 }
 
 .friend {
-  padding: 0.9rem 1rem;
+  padding: 0.8rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
 
+/* The profile picture, or the first letter of the name when there is none. */
+.friend-avatar {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.friend-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.friend-info {
+  min-width: 0;
+}
+
 .friend-name {
   font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* A friend with a link: the whole card is the link, not only the name. The
+   name stays the real link (so keyboards and screen readers announce it by
+   name) and an invisible layer stretches it over the picture and the note. */
+.friend:has(a.friend-name) {
+  position: relative;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+a.friend-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.friend:has(a.friend-name:hover) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.friend:has(a.friend-name:hover) .friend-name {
+  color: var(--color-accent);
+}
+
+/* Reached with the Tab key: the outline goes around the whole card. */
+a.friend-name:focus-visible {
+  outline: none;
+}
+
+.friend:has(a.friend-name:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friend:has(a.friend-name) {
+    transition: none;
+  }
 }
 
 .friend-note {
-  margin: 0.2rem 0 0;
+  margin: 0.15rem 0 0;
   font-size: 0.9rem;
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
 /* Writeups page: folder list on the left, the write-up on the right */

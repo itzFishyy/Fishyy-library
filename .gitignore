@@ -26,3 +26,9 @@ pnpm-debug.log*
 # Sample write-ups: any write-up whose file name starts with "sample-" stays
 # on this computer. It shows in the local preview but is never sent to GitHub.
 src/content/writeups/**/sample-*.md
+# ...and so do their pictures (sample-anything.png and so on).
+src/content/writeups/**/sample-*.*
+
+# Friends you are only trying out stay on this computer too (see the note
+# at the end of src/data/friends.ts).
+src/data/friends.local.ts

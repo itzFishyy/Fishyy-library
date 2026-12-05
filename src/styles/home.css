@@ -38,6 +38,26 @@
   --closer-right: 2;
   --left-edge: calc(var(--side) + var(--closer-left) * var(--u));
   --right-edge: calc(var(--side) + var(--closer-right) * var(--u));
+
+  /* The light that casts the two shadows, the fish's and the tag's. Both are
+     worked out from this one point, so they always agree with each other.
+     --light-x: where the light is across the background picture. 0 is the
+       picture's left edge, 1 its right edge; 0.56 is the bright spot its
+       rays come from.
+     --light-up: how high above the window the light is, in window heights.
+       0 is where the picture has it: the shadows lean and spread the most.
+       Bigger numbers make them lean and spread less. Keep it between 0.5
+       and 3, or the welcome no longer fits inside the fish's shadow. */
+  --light-x: 0.56;
+  --light-up: 0.6;
+  /* How dark each shadow is: 1 is normal, 0.5 half as dark, 0 none. */
+  --fish-shadow: 1;
+  --tag-shadow: 1;
+  /* How soft the shadows' edges are: 0px is sharp, 8px is clearly soft. */
+  --shadow-soft: 0px;
+  /* The light's place in the window, worked out from the numbers above. */
+  --light-px: calc(50vw + (var(--light-x) - 0.5) * max(100vw, 100svh * 1672 / 941));
+  --light-py: calc(var(--light-up) * -100svh);
   /* Which part of your profile picture shows when it does not fit its frame:
      "center top" keeps the top, "center" the middle, "center bottom" the bottom. */
   --photo-position: center top;
@@ -46,6 +66,9 @@
   --tag-radius: clamp(24px, calc(2.1 * var(--u)), 40px);
   --frame-radius: clamp(10px, calc(1.1 * var(--u)), 16px);
 
+  /* The first screen does not grow with the rest of the site (see
+     --site-scale in theme.css): it is sized from the window. */
+  font-size: var(--base-rem);
   position: relative;
   /* Keeps the layers below (rays, shadow) inside this section. */
   isolation: isolate;
@@ -61,24 +84,49 @@
   z-index: 1;
 }
 
-/* Background: the slide's gradient on the first screen, exactly as designed
-   (the part above 0 is only seen during the dive). From there down it is the
-   same deep gradient the other pages have (global.css), one screen lower. */
+/* Background: the underwater picture (public/home/water.webp) fills the
+   first screen, with its light rays; it is not recoloured or redrawn. Three
+   layers, the first one on top:
+   1. the deep water. Clear over the first screen, it fades in over the
+      picture's last fifth and then carries on down the page, getting darker,
+      exactly like the other pages' background;
+   2. the picture, kept in proportion and anchored at the top centre. A
+      window wider or narrower than the picture crops it, never squeezes it;
+   3. plain water in the picture's own colours, seen while it loads. */
 body:has(.sea) {
-  background-image: linear-gradient(
-    to bottom,
-    #9be4ed -50.4svh,
-    #42a1ce -12.8svh,
-    #2a87bc 5.25svh,
-    #1671ad 23.94svh,
-    #005a9c 44.35svh,
-    #06528f 57.65svh,
-    #0e477b 77.44svh,
-    #1b365d 100svh,
-    #152c4d 170svh,
-    var(--color-bg) 260svh,
-    #0a1729 100%
-  );
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgb(19 42 88 / 0%) 0,
+      rgb(19 42 88 / 0%) 80svh,
+      var(--water-deep) 100svh,
+      var(--water-deeper) 170svh,
+      var(--color-bg) 260svh,
+      #0a1729 100%
+    ),
+    url('/home/water.webp'),
+    linear-gradient(
+      to bottom,
+      #4c81bb 0,
+      #4579b4 10svh,
+      #4071ac 20svh,
+      #3766a0 30svh,
+      #305b93 40svh,
+      #294f87 50svh,
+      #23467a 60svh,
+      #1d3c6f 70svh,
+      #193466 80svh,
+      #162e5e 90svh,
+      #142a57 100svh
+    );
+  background-size:
+    auto,
+    max(100%, calc(100svh * 1672 / 941)) auto,
+    auto;
+  background-position:
+    0 0,
+    center top,
+    0 0;
   /* The fish's shadow is taller than the first screen. On a short page (few
      or no write-ups) it would reach past the footer and make the page longer
      than its content, leaving a strip with nothing in it at the very bottom.
@@ -86,74 +134,81 @@ body:has(.sea) {
   overflow-y: clip;
 }
 
-/* Light rays: a see-through picture over the gradient. It keeps its
-   proportions; on a tall window it grows wider than the window instead of
-   being squeezed. Its settings (--ray-...) are in theme.css. */
-.sea-rays {
-  position: absolute;
-  z-index: -1;
-  top: calc(-2.6svh + var(--ray-y));
-  left: 50%;
-  width: calc(max(100%, 76svh * 2.339) * var(--ray-scale));
-  max-width: none;
-  height: auto;
-  transform: translateX(calc(-50% + var(--ray-x)));
-  opacity: var(--ray-opacity);
-  pointer-events: none;
-  user-select: none;
-}
+/* The two shadows, the fish's and the tag's. Each starts hidden behind its
+   object, and its two long sides run straight away from the light (see
+   --light-x and --light-up at the top of this file), so it spreads out as it
+   goes down. The fish's leans to the left and the tag's to the right,
+   because the light is between them. */
 
-/* The fish's shadow: the dark shape that starts behind the fish and leans
-   down to the left, with the welcome inside it. The outline is the slide's
-   shape, corner by corner, placed by the fish exactly as in the slide (its
-   odd corners at the top are hidden behind the fish). */
-.sea-shadow {
-  position: absolute;
-  z-index: -1;
-  left: calc(var(--left-edge) - 22.44 * var(--u));
-  /* Where the shadow starts, and how far it is from there to the bottom of
-     the first screen. */
-  --shadow-top: calc(var(--stage-top) + 14.9 * var(--u));
-  --shadow-reach: calc(100svh - var(--shadow-top));
-  top: var(--shadow-top);
-  width: calc(72.28 * var(--u));
-  height: calc(73.11 * var(--u));
-  /* See-through near the fish, so the water and the light show through it.
-     It gets darker as it nears the bottom of the first screen, where it
-     becomes exactly the page's own colour at that depth (#1b365d) and so
-     melts into the background just above the write-ups. Nothing of it is
-     left below that. */
-  background: linear-gradient(
+/* What both are painted with: see-through near the top, so the water and the
+   light show through, and darker towards the bottom of the first screen.
+   There it is exactly the page's own colour at that depth (--water-deep), so
+   it melts into the background just above the write-ups. Nothing of it is
+   left below that. --start is where it begins, --reach how far that is from
+   the bottom of the first screen, --dark how dark it is. */
+.sea-shadow::before,
+.tag-shadow::before {
+  --shade: linear-gradient(
     to bottom,
-    rgb(27 54 93 / 16%) 0,
-    rgb(27 54 93 / 34%) calc(var(--shadow-reach) * 0.5),
-    rgb(27 54 93 / 66%) calc(var(--shadow-reach) * 0.8),
-    #1b365d var(--shadow-reach),
-    rgb(27 54 93 / 0%) calc(var(--shadow-reach) + 8svh)
+    rgb(19 42 88 / calc(0.16 * var(--dark))) var(--start),
+    rgb(19 42 88 / calc(0.34 * var(--dark))) calc(var(--start) + var(--reach) * 0.5),
+    rgb(19 42 88 / calc(0.66 * var(--dark))) calc(var(--start) + var(--reach) * 0.8),
+    rgb(19 42 88 / var(--dark)) calc(var(--start) + var(--reach)),
+    rgb(19 42 88 / 0%) calc(var(--start) + var(--reach) + 8svh)
   );
-  clip-path: polygon(
-    67.5% 0%,
-    78.91% 5.26%,
-    78.51% 6.11%,
-    86.71% 9.89%,
-    89.5% 3.98%,
-    100% 8.82%,
-    98.16% 12.73%,
-    99.06% 13.14%,
-    58.09% 100%,
-    0% 100%,
-    46.08% 2.16%,
-    49.38% 3.68%,
-    49.34% 3.76%,
-    62.8% 9.96%
-  );
+
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The fish's shadow, with the welcome inside it. */
+.sea-shadow {
+  --start: calc(var(--stage-top) + 14.96 * var(--u));
+  --reach: calc(100svh - var(--start));
+  --dark: var(--fish-shadow);
+  /* Where its two long sides start: the tip of the tail and the nose. */
+  --tail-x: calc(var(--left-edge) + 10.78 * var(--u));
+  --tail-y: calc(var(--stage-top) + 16.517 * var(--u));
+  --nose-x: calc(var(--left-edge) + 49.205 * var(--u));
+  --nose-y: calc(var(--stage-top) + 24.27 * var(--u));
+
+  position: absolute;
+  /* Under the plain water that covers the picture during the dive (-1), so
+     the shadow comes into view together with the light. */
+  z-index: -2;
+  /* The whole first screen, and a little below it for the fade-out. */
+  inset: 0 0 -8svh;
+  filter: blur(var(--shadow-soft));
   pointer-events: none;
 }
 
-/* The shadow fades as you scroll down, as if the water gets darker.
+/* The top of the outline is the slide's shape, corner by corner, from the
+   tail to the nose: it is hidden behind the fish. The last two corners are
+   far below the window, straight away from the light. */
+.sea-shadow::before {
+  background: var(--shade);
+  clip-path: polygon(
+    var(--tail-x) var(--tail-y),
+    calc(var(--left-edge) + 12.866 * var(--u)) calc(var(--stage-top) + 17.026 * var(--u)),
+    calc(var(--left-edge) + 12.51 * var(--u)) calc(var(--stage-top) + 18.485 * var(--u)),
+    calc(var(--left-edge) + 24.76 * var(--u)) calc(var(--stage-top) + 21.486 * var(--u)),
+    calc(var(--left-edge) + 26.359 * var(--u)) calc(var(--stage-top) + 14.96 * var(--u)),
+    calc(var(--left-edge) + 42.343 * var(--u)) calc(var(--stage-top) + 18.882 * var(--u)),
+    calc(var(--left-edge) + 42.239 * var(--u)) calc(var(--stage-top) + 19.308 * var(--u)),
+    calc(var(--left-edge) + 49.84 * var(--u)) calc(var(--stage-top) + 21.172 * var(--u)),
+    calc(var(--left-edge) + 49.084 * var(--u)) calc(var(--stage-top) + 24.24 * var(--u)),
+    var(--nose-x) var(--nose-y),
+    calc(9 * var(--nose-x) - 8 * var(--light-px)) calc(9 * var(--nose-y) - 8 * var(--light-py)),
+    calc(9 * var(--tail-x) - 8 * var(--light-px)) calc(9 * var(--tail-y) - 8 * var(--light-py))
+  );
+}
+
+/* The shadows fade as you scroll down, as if the water gets darker.
    (index.astro does the same for browsers that do not know this yet.) */
 @supports (animation-timeline: scroll()) {
-  .sea-shadow {
+  .sea-shadow,
+  .tag-shadow {
     animation: sea-shadow-fade linear both;
     animation-timeline: scroll(root);
     animation-range: 0 90svh;
@@ -194,8 +249,8 @@ body:has(.sea) {
   position: absolute;
   /* Inside the shadow, as in the slide. The box is as wide as the heading;
      the small lines under it are centred below the heading. */
-  left: calc(var(--left-edge) + 5.25 * var(--u));
-  top: calc(var(--stage-top) + 31.39 * var(--u));
+  left: calc(var(--left-edge) + 8.69 * var(--u));
+  top: calc(var(--stage-top) + 32.36 * var(--u));
   width: max-content;
   text-align: center;
 }
@@ -215,14 +270,17 @@ body:has(.sea) {
   display: block;
 }
 
+/* "Welcome to": the white outline draws the letters. Inside them is a
+   see-through dark tint, like sunglasses, so the water behind shows through,
+   only darker. The last number is how dark: 0% is clear, 100% solid black. */
 .sea-welcome-top {
-  font-size: calc(6.875 * var(--tu));
-  color: #000;
+  font-size: calc(5 * var(--tu));
+  color: rgb(0 0 0 / 38%);
   -webkit-text-stroke: calc(0.156 * var(--tu)) #fff;
 }
 
 .sea-welcome-main {
-  margin-top: calc(1.28 * var(--tu));
+  margin-top: calc(0.5 * var(--tu));
   font-size: calc(5.625 * var(--tu));
   color: #fff;
   /* The slide uses bold here. The font has one weight, so a thin outline in
@@ -233,7 +291,7 @@ body:has(.sea) {
 
 .sea-welcome .hero-intro,
 .sea-welcome .scroll-hint {
-  font-size: clamp(0.85rem, calc(1.2 * var(--u)), 1.6rem);
+  font-size: clamp(calc(0.85 * var(--base-rem)), calc(1.2 * var(--u)), calc(1.6 * var(--base-rem)));
 }
 
 .sea-welcome .hero-intro {
@@ -286,17 +344,61 @@ body:has(.sea) {
   clip-path: inset(0 52.33% 0 0);
 }
 
-.profile-tag {
+/* The tag and its shadow, hanging from the hook as one piece: the shadow
+   sways with the tag, so it always starts exactly at the tag's edges. */
+.tag-swing {
   /* Where the hole is, from the top of the tag, and how big. */
-  --hole-y: calc(2.67 * var(--u));
-  --hole-r: calc(1.7 * var(--u));
+  --hole-y: calc(2.25 * var(--u));
+  --hole-r: calc(1.05 * var(--u));
 
   position: absolute;
   z-index: 2;
   left: calc(14.9 * var(--u));
   top: calc(12.375 * var(--u));
+  /* Sways a little, turning around the hole it hangs from. */
+  transform-origin: 47.9% var(--hole-y);
+  animation: tag-sway 7s ease-in-out infinite alternate;
+}
+
+/* The tag's shadow: a box exactly as big as the tag, behind it. */
+.tag-shadow {
+  --start: 0px;
+  --reach: calc(100svh - var(--stage-top) - 12.375 * var(--u));
+  --dark: var(--tag-shadow);
+  /* The light, measured from the tag's top left corner. */
+  --lx: calc(var(--light-px) - (100vw - var(--right-edge) - 35.1 * var(--u)));
+  --ly: calc(var(--light-py) - var(--stage-top) - 12.375 * var(--u));
+
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  filter: blur(var(--shadow-soft));
+}
+
+/* It starts on the tag's round corners at the top right and bottom left,
+   where the light just grazes the tag, and ends far below the window.
+   shortcut: those two starting points are fixed, right for --light-up
+   between about 0.4 and 1.5; outside that the shadow starts a few pixels
+   inside the corner. Work them out from the light if that ever shows. */
+.tag-shadow::before {
+  /* Paints outside its own box: a screen to each side and below. */
+  border-image: var(--shade) fill 0 / 0 / 0 100vw 110svh;
+  clip-path: polygon(
+    calc(100% - 0.161 * var(--tag-radius)) calc(0.455 * var(--tag-radius)),
+    calc(9 * (100% - 0.161 * var(--tag-radius)) - 8 * var(--lx)) calc(4.095 * var(--tag-radius) - 8 * var(--ly)),
+    calc(0.036 * var(--tag-radius) - 8 * var(--lx)) calc(9 * (100% - 0.913 * var(--tag-radius)) - 8 * var(--ly)),
+    calc(0.004 * var(--tag-radius)) calc(100% - 0.913 * var(--tag-radius))
+  );
+  /* After the entrance (see "html.intro .tag-shadow" further down). */
+  transition: opacity 0.5s ease;
+}
+
+.profile-tag {
+  /* For the ring around the hole. */
+  position: relative;
   width: calc(27.1 * var(--u));
-  padding: calc(6.02 * var(--u)) calc(2.45 * var(--u)) calc(2.4 * var(--u));
+  /* The space above the picture is just enough to clear the hole. */
+  padding: calc(4.5 * var(--u)) calc(2.45 * var(--u)) calc(2.4 * var(--u));
   text-align: center;
   color: var(--color-text);
   background: #171717;
@@ -314,9 +416,6 @@ body:has(.sea) {
     #000 var(--hole-r)
   );
   pointer-events: auto;
-  /* Sways a little, turning around the hole it hangs from. */
-  transform-origin: 47.9% var(--hole-y);
-  animation: tag-sway 7s ease-in-out infinite alternate;
 }
 
 @keyframes tag-sway {
@@ -330,7 +429,7 @@ body:has(.sea) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .profile-tag {
+  .tag-swing {
     animation: none;
   }
 }
@@ -370,13 +469,13 @@ body:has(.sea) {
 
 .profile-tag p {
   margin: calc(0.5 * var(--u)) 0 0;
-  font-size: clamp(0.85rem, calc(1.15 * var(--u)), 1.6rem);
+  font-size: clamp(calc(0.85 * var(--base-rem)), calc(1.15 * var(--u)), calc(1.6 * var(--base-rem)));
   line-height: 1.45;
 }
 
 .profile-tag .profile-tag-name {
   margin-top: calc(1.4 * var(--u));
-  font-size: clamp(1rem, calc(1.5 * var(--u)), 2.1rem);
+  font-size: clamp(calc(1 * var(--base-rem)), calc(1.5 * var(--u)), calc(2.1 * var(--base-rem)));
   font-weight: 700;
 }
 
@@ -388,7 +487,7 @@ body:has(.sea) {
   align-items: center;
   gap: calc(1.4 * var(--u));
   list-style: none;
-  font-size: clamp(0.85rem, calc(1.15 * var(--u)), 1.6rem);
+  font-size: clamp(calc(0.85 * var(--base-rem)), calc(1.15 * var(--u)), calc(1.6 * var(--base-rem)));
 }
 
 .profile-tag-links a {
@@ -404,14 +503,14 @@ body:has(.sea) {
 
 .profile-tag-links svg {
   display: block;
-  width: clamp(1.5rem, calc(2.1 * var(--u)), 3rem);
-  height: clamp(1.5rem, calc(2.1 * var(--u)), 3rem);
+  width: clamp(calc(1.5 * var(--base-rem)), calc(2.1 * var(--u)), calc(3 * var(--base-rem)));
+  height: clamp(calc(1.5 * var(--base-rem)), calc(2.1 * var(--u)), calc(3 * var(--base-rem)));
 }
 
 .profile-tag-more {
   display: inline-block;
   margin-top: calc(1.2 * var(--u));
-  font-size: clamp(0.85rem, calc(1.1 * var(--u)), 1.5rem);
+  font-size: clamp(calc(0.85 * var(--base-rem)), calc(1.1 * var(--u)), calc(1.5 * var(--base-rem)));
   text-decoration: none;
 }
 
@@ -571,16 +670,21 @@ html.intro .sea::before {
   top: -50.4svh;
   width: 100%;
   height: 150.4svh;
+  /* The slide's pale water at the top, then the picture's own colours. */
   background: linear-gradient(
     to bottom,
-    #9be4ed 0%,
-    #42a1ce 25%,
-    #2a87bc 37%,
-    #1671ad 49.428%,
-    #005a9c 63%,
-    #06528f 71.844%,
-    #0e477b 85%,
-    #1b365d 100%
+    #9be4ed 0,
+    #4c81bb 50.4svh,
+    #4579b4 60.4svh,
+    #4071ac 70.4svh,
+    #3766a0 80.4svh,
+    #305b93 90.4svh,
+    #294f87 100.4svh,
+    #23467a 110.4svh,
+    #1d3c6f 120.4svh,
+    #193466 130.4svh,
+    #162e5e 140.4svh,
+    #142a57 150.4svh
   );
   clip-path: polygon(0 5.96%, 20.9% 4.23%, 48.7% 2.58%, 76.6% 1.27%, 100% 0.19%, 100% 100%, 0 100%);
 }
@@ -601,15 +705,12 @@ html.intro .sea::before {
   }
 }
 
-/* The light rays stay out of the dive: their picture has a top edge, and it
-   would cross the screen on the way down. They fade in once the view has
+/* The picture's light rays stay out of the dive: its bright top edge would
+   cross the screen on the way down. The plain water above covers the picture
+   (and the bubbles) during the dive, and fades away once the view has
    settled, while the hook comes down. */
-html.intro .sea-rays {
+html.intro-drop .sea::before {
   opacity: 0;
-}
-
-html.intro-drop .sea-rays {
-  opacity: var(--ray-opacity);
   transition: opacity 0.6s ease;
 }
 
@@ -633,6 +734,13 @@ html.intro-drop .sea-drop {
   visibility: visible;
   transform: none;
   transition: transform var(--drop-time) var(--drop-ease);
+}
+
+/* The tag's shadow would cross the screen ahead of the tag on the way down.
+   It stays hidden until the tag hangs still, then fades in. (The fish's
+   shadow needs no rule: it lies under the plain water, which fades away.) */
+html.intro .tag-shadow::before {
+  opacity: 0;
 }
 
 html.intro .sea-eye {
@@ -666,20 +774,21 @@ html.intro-drop .site-header {
   .sea {
     /* Fits a small phone (the tag is 27.1 units wide) and grows on a tablet. */
     --u: min(3.3vw, max(11.5px, 1.9vw));
-    --tu: min(var(--u), calc((100vw - 2rem) / 36));
+    --tu: min(var(--u), calc((100vw - calc(2 * var(--base-rem))) / 36));
     height: auto;
     min-height: 100svh;
-    padding: calc(var(--header-height) + 2.5rem) 1rem 3rem;
+    padding: calc(var(--header-height) + calc(2.5 * var(--base-rem))) calc(1 * var(--base-rem)) calc(3 * var(--base-rem));
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2.5rem;
+    gap: calc(2.5 * var(--base-rem));
   }
 
   .sea-fish,
   .sea-eye,
   .sea-shadow,
+  .tag-shadow,
   .hook,
   .hook-line {
     display: none;
@@ -704,14 +813,17 @@ html.intro-drop .site-header {
     padding-top: calc(2.45 * var(--u));
     -webkit-mask-image: none;
     mask-image: none;
-    /* No hook to hang from here, so no swaying. */
-    animation: none;
+  }
+
+  /* No hook to hang from here, so no swaying: the tag stands by itself. */
+  .tag-swing {
+    display: contents;
   }
 
   /* With no hook to lower it, the tag fades in and rises a little instead
      of falling from the top of the screen. */
   html.intro .sea-drop {
-    transform: translateY(1.5rem);
+    transform: translateY(calc(1.5 * var(--base-rem)));
     opacity: 0;
   }
 

@@ -96,8 +96,16 @@
   --width-tree: 18rem;
   --radius: 8px;
 
+  /* How big the whole site is drawn. 1.1 means 10% bigger than a browser's
+     normal size, the same as zooming the browser to 110%. It is switched on
+     for computers and tablets at the bottom of this file; phones stay at 1.
+     The navigation bar and the homepage's first screen do not grow: they are
+     sized in --base-rem, which is always the normal size. */
+  --site-scale: 1;
+  --base-rem: calc(1rem / var(--site-scale));
+
   /* The navigation bar: frosted glass across the top of every page. */
-  --nav-height: 3.5rem;
+  --nav-height: calc(3.5 * var(--base-rem));
   /* How see-through it is (the last number: 0% = clear, 100% = solid). */
   --nav-bg: rgb(11 26 48 / 50%);
   /* How strongly it blurs what is behind it. */
@@ -112,9 +120,33 @@
      site use this to stay clear of the bar. */
   --header-height: calc(var(--nav-height) + var(--nav-gap));
 
-  /* The light rays on the homepage's first screen. Change these four freely. */
-  --ray-opacity: 1;
-  --ray-scale: 1;
-  --ray-x: 0px;
-  --ray-y: 0px;
+  /* The water. --water-deep is the colour at the bottom of the homepage's
+     first screen, taken from the background picture: the homepage carries on
+     from it and gets darker, and every other page starts with it. */
+  --water-deep: #132a58;
+  --water-deeper: #11254a;
+
+  /* The tiny bubbles drifting up behind every page. Change these freely.
+     - count:   how many, for a window of about 1280 by 700 (bigger windows
+                get more, phones fewer, automatically)
+     - size:    1 is normal, 1.5 is half as big again, 0.7 is smaller
+     - opacity: 1 is normal, 0.5 is half as visible, 0 hides them
+     - speed:   1 is normal, 2 rises twice as fast, 0.5 half as fast
+     - sway:    1 is normal side-to-side drift, 0 goes straight up */
+  --bubble-count: 40;
+  --bubble-size: 1;
+  --bubble-opacity: 1;
+  --bubble-speed: 1;
+  --bubble-sway: 1;
+}
+
+/* The whole site's size (see --site-scale above). */
+html {
+  font-size: calc(100% * var(--site-scale));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --site-scale: 1.1;
+  }
 }

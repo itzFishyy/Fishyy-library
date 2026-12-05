@@ -1,0 +1,89 @@
+---
+// Tiny bubbles drifting slowly up behind every page, like the specks you
+// see hanging in sea water. Decoration only: they sit behind everything
+// except the page's background, and cannot be clicked.
+//
+// How it works: when a page opens, the script below makes the bubbles once.
+// Each one gets its own random place, size, strength and timing, written on
+// it as settings. From then on the browser moves them by itself with two
+// CSS animations (see ".bubble" in src/styles/global.css): one rises, one
+// sways. No script runs while they move. They belong to the water: when you
+// scroll down the page they slide up with it, and others follow from below.
+//
+// To change how many there are, how big, how visible, how fast or how far
+// they sway, edit the --bubble values in src/styles/theme.css.
+---
+
+<div class="bubbles" data-bubbles aria-hidden="true"></div>
+
+<script>
+  const layer = document.querySelector<HTMLElement>('[data-bubbles]');
+
+  // Made once per page: if the bubbles are already there, nothing happens.
+  if (layer && layer.childElementCount === 0) {
+    const settings = getComputedStyle(layer);
+    const setting = (name: string, fallback: number) => {
+      const value = parseFloat(settings.getPropertyValue(name));
+      return Number.isFinite(value) ? value : fallback;
+    };
+    const random = (min: number, max: number) => min + Math.random() * (max - min);
+
+    // --bubble-count is for a window of 1280 by 700; other sizes get
+    // proportionally more or fewer, so the water is equally busy everywhere.
+    const area = (window.innerWidth * window.innerHeight) / (1280 * 700);
+    const count = Math.round(Math.min(90, Math.max(10, setting('--bubble-count', 40) * area)));
+    const speed = Math.max(0.05, setting('--bubble-speed', 1));
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Three depths. Far bubbles are small, faint and slow; near ones are
+    // bigger, a little soft-edged and faster. "rise" is the number of seconds
+    // a bubble takes to cross the window from bottom to top.
+    const depths = [
+      { share: 0.55, size: [1.4, 2.4], alpha: [0.14, 0.3], blur: [0, 0], rise: [70, 110] },
+      { share: 0.32, size: [2.4, 3.8], alpha: [0.2, 0.4], blur: [0, 0.5], rise: [50, 80] },
+      { share: 0.13, size: [3.8, 6], alpha: [0.26, 0.46], blur: [0.7, 1.4], rise: [36, 58] },
+    ];
+
+    const pieces = document.createDocumentFragment();
+    for (let made = 0; made < count; made += 1) {
+      const pick = Math.random();
+      const depth = pick < depths[0].share ? depths[0] : pick < depths[0].share + depths[1].share ? depths[1] : depths[2];
+      const rise = random(depth.rise[0], depth.rise[1]) / speed;
+      const swayTime = random(8, 16);
+      // About one in twelve is a little brighter than the rest.
+      const alpha = Math.random() < 0.08 ? random(0.55, 0.75) : random(depth.alpha[0], depth.alpha[1]);
+      const blur = random(depth.blur[0], depth.blur[1]);
+
+      const bubble = document.createElement('span');
+      bubble.className = 'bubble';
+      bubble.style.left = `${random(0, 100).toFixed(2)}%`;
+      // A start time in the past puts each bubble somewhere along its way
+      // up already, so the water is full from the first moment.
+      bubble.style.setProperty('--rise', `${rise.toFixed(1)}s`);
+      bubble.style.setProperty('--start', `${(-random(0, rise)).toFixed(1)}s`);
+      if (still) bubble.style.top = `${random(0, 100).toFixed(2)}%`;
+
+      const dot = document.createElement('i');
+      dot.style.setProperty('--size', `${random(depth.size[0], depth.size[1]).toFixed(2)}px`);
+      dot.style.setProperty('--alpha', alpha.toFixed(2));
+      dot.style.setProperty('--sway', `${random(6, 24).toFixed(0)}px`);
+      dot.style.setProperty('--sway-time', `${swayTime.toFixed(1)}s`);
+      dot.style.setProperty('--sway-start', `${(-random(0, swayTime)).toFixed(1)}s`);
+      if (blur > 0.05) dot.style.filter = `blur(${blur.toFixed(2)}px)`;
+
+      bubble.append(dot);
+      pieces.append(bubble);
+    }
+    layer.append(pieces);
+
+    // Sliding with the page as you scroll is done in global.css. Browsers
+    // that cannot tie an animation to scrolling get the same from here.
+    if (!CSS.supports('animation-timeline: scroll()')) {
+      const slide = () => {
+        layer.style.setProperty('--scrolled', `${window.scrollY % (window.innerHeight + 32)}px`);
+      };
+      document.addEventListener('scroll', slide, { passive: true });
+      slide();
+    }
+  }
+</script>

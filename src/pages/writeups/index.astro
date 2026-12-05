@@ -25,7 +25,7 @@ const recent = writeups.slice(0, writeupsPage.recentCount);
           <ul class="row-list">
             {recent.map((entry) => (
               <li>
-                <WriteupRow entry={entry} />
+                <WriteupRow entry={entry} thumbnail />
               </li>
             ))}
           </ul>

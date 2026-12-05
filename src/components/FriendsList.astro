@@ -1,37 +1,61 @@
 ---
-// The list of friends, grouped by CTF role. Edit the people in src/data/friends.ts.
-import { friends, type Friend } from '../data/friends';
+// The list of friends on the About page: a profile picture, the name and a
+// note for each. Edit the people in src/data/friends.ts.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { friends } from '../data/friends';
 
-// Group by role, keeping the order roles first appear in the list.
-const roles = new Map<string, { label: string; members: Friend[] }>();
-for (const friend of friends) {
-  const key = friend.role.trim().toLowerCase();
-  const role = roles.get(key) ?? { label: friend.role.trim(), members: [] };
-  role.members.push(friend);
-  roles.set(key, role);
-}
+// The pictures saved in src/assets/friends, by file name.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/friends/*.{png,jpg,jpeg,webp,avif,gif}', {
+  eager: true,
+});
+const saved = new Map(Object.entries(files).map(([path, file]) => [path.split('/').pop()!, file.default]));
+
+const people = friends.map((friend) => {
+  const avatar = friend.avatar?.trim();
+  if (!avatar) return { ...friend, picture: undefined };
+  // A web address is shown as it is; a file name is looked up in the folder.
+  if (/^https?:\/\//i.test(avatar)) return { ...friend, picture: avatar };
+  const picture = saved.get(avatar);
+  if (!picture) {
+    throw new Error(
+      `src/data/friends.ts: ${friend.name}'s avatar is "${avatar}", but there is no picture with that name in src/assets/friends.`,
+    );
+  }
+  return { ...friend, picture };
+});
 ---
 
-{friends.length === 0 && <p class="empty">Have none yet :(</p>}
+{people.length === 0 && <p class="empty">Have none yet :(</p>}
 
 {
-  [...roles.values()].map((role) => (
-    <section>
-      <h3 class="friend-role">{role.label}</h3>
-      <ul class="friend-list">
-        {role.members.map((friend) => (
-          <li class="friend">
+  people.length > 0 && (
+    <ul class="friend-list">
+      {people.map((friend) => (
+        <li class="friend">
+          <span class="friend-avatar">
+            {!friend.picture ? (
+              <span aria-hidden="true">{friend.name.trim().charAt(0).toUpperCase()}</span>
+            ) : typeof friend.picture === 'string' ? (
+              <img src={friend.picture} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <Image src={friend.picture} alt="" width={160} height={160} />
+            )}
+          </span>
+          <div class="friend-info">
             {friend.url ? (
-              <a class="friend-name" href={friend.url} rel="noopener">
+              // Opens in a new tab, so your own site stays open behind it.
+              <a class="friend-name" href={friend.url} target="_blank" rel="noopener noreferrer">
                 {friend.name}
+                <span class="visually-hidden"> (opens in a new tab)</span>
               </a>
             ) : (
               <span class="friend-name">{friend.name}</span>
             )}
             {friend.note && <p class="friend-note">{friend.note}</p>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
 }

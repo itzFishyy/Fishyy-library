@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import {
   type Writeup,
   categoryUrl,
@@ -15,14 +16,31 @@ interface Props {
   showSource?: boolean;
   /** Small label next to the title, e.g. "Latest". */
   badge?: string;
+  /** Show the write-up's thumbnail, if it has one (the homepage and "Latest" do). */
+  thumbnail?: boolean;
 }
 
-const { entry, showSource = true, badge } = Astro.props;
+const { entry, showSource = true, badge, thumbnail = false } = Astro.props;
 const { title, category, tags, date, difficulty, description, draft } = entry.data;
 const source = sourceOf(entry);
+// A file from the write-up's folder is shrunk by the site; a web address is shown as it is.
+const picture = thumbnail ? entry.data.thumbnail : undefined;
 ---
 
-<article class="row">
+<article class:list={['row', { 'has-thumb': picture }]}>
+  {
+    picture && (
+      // The title next to it is the real link; this one is skipped by keyboards and screen readers.
+      <a class="row-thumb" href={writeupUrl(entry)} tabindex="-1" aria-hidden="true">
+        {typeof picture === 'string' ? (
+          <img src={picture} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <Image src={picture} alt="" width={480} />
+        )}
+      </a>
+    )
+  }
+  <div class="row-body">
   <h3 class="row-title">
     <a href={writeupUrl(entry)}>{title}</a>
     {badge && <span class="badge">{badge}</span>}
@@ -48,4 +66,5 @@ const source = sourceOf(entry);
       </ul>
     )
   }
+  </div>
 </article>

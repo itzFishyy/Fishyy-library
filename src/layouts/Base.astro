@@ -1,6 +1,7 @@
 ---
 import '../styles/theme.css';
 import '../styles/global.css';
+import Bubbles from '../components/Bubbles.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
@@ -31,6 +32,7 @@ const pageTitle = title ? `${title} · ${site.title}` : site.title;
     <slot name="head" />
   </head>
   <body>
+    <Bubbles />
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
     <main id="main">
