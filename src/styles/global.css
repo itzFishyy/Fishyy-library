@@ -46,10 +46,10 @@ main {
 body {
   background-image: linear-gradient(
     to bottom,
-    var(--water-deep) 0,
-    var(--water-deeper) 70svh,
-    var(--color-bg) 160svh,
-    #0a1729 100%
+    color-mix(in srgb, var(--water-deep), black var(--depth-dark, 0%)) 0,
+    color-mix(in srgb, var(--water-deeper), black var(--depth-dark, 0%)) 70svh,
+    color-mix(in srgb, var(--color-bg), black var(--depth-dark, 0%)) 160svh,
+    color-mix(in srgb, #0a1729, black var(--depth-dark, 0%)) 100%
   );
   /* Drawn once. If the window ever shows more than the page (it should not),
      the plain dark colour fills the rest, never a second copy of the gradient. */
@@ -1157,30 +1157,30 @@ a.friend-name:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.7rem;
+  padding: 0.4rem 0.45rem;
   font: inherit;
   font-size: 0.9rem;
   color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
   border-radius: var(--radius);
   cursor: pointer;
 }
 
 .tree-toggle:hover {
-  border-color: var(--color-accent);
+  border-color: rgb(255 255 255 / 45%);
 }
 
 .tree-toggle svg {
-  width: 1rem;
-  height: 1rem;
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 .tree-pane {
   padding: 1rem 0.75rem 2rem;
   overflow-y: auto;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  background: var(--nav-bg);
+  border-right: 0;
 }
 
 .tree-head {
@@ -1576,7 +1576,7 @@ a.friend-name:focus-visible {
     display: block;
     position: fixed;
     right: 1rem;
-    bottom: 1rem;
+    top: calc(var(--header-height) + 0.5rem);
     z-index: 20;
     width: 3rem;
     height: 3rem;
@@ -1593,7 +1593,7 @@ a.friend-name:focus-visible {
     display: none;
     position: fixed;
     right: 1rem;
-    bottom: 4.75rem;
+    top: calc(var(--header-height) + 4rem);
     z-index: 20;
     width: min(18rem, calc(100vw - 2rem));
     max-height: min(70vh, 28rem);
@@ -1708,4 +1708,350 @@ a.friend-name:focus-visible {
 
 .related {
   margin-top: 2.5rem;
+}
+
+/* Back-to-top button (src/components/BackToTop.astro): an up arrow in a
+   glass square with a spinning character beneath it, in the bottom-right
+   corner of every page once you have scrolled down. */
+
+.to-top {
+  /* Seconds for one full turn of the character. Smaller is faster. */
+  --spin-time: 1.3s;
+  /* The arrow's square: its size, and how far it sits from the window's
+     right and bottom edges. */
+  --arrow-size: calc(3 * var(--base-rem));
+  --arrow-right: calc(1 * var(--base-rem));
+  --arrow-bottom: calc(4 * var(--base-rem));
+  /* How wide the character is. */
+  --pet-size: calc(4.5 * var(--base-rem));
+
+  position: fixed;
+  /* The character is wider than the arrow and centred under it. */
+  right: calc(var(--arrow-right) - (var(--pet-size) - var(--arrow-size)) / 2);
+  bottom: 0;
+  z-index: 15;
+  display: grid;
+  grid-template-rows: var(--arrow-size) var(--arrow-bottom);
+  place-items: center;
+  width: var(--pet-size);
+  padding: 0;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  /* Hidden until the page is scrolled: it grows from half size. */
+  visibility: hidden;
+  transform: scale(0.5);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s;
+}
+
+.to-top.show {
+  visibility: visible;
+  transform: none;
+}
+
+/* Each part fades by itself: fading the whole button at once would switch
+   off the glass square's blur until the fade ends. */
+.to-top-arrow,
+.to-top-pet {
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s, border-color 0.15s;
+}
+
+.to-top.show .to-top-arrow,
+.to-top.show .to-top-pet {
+  opacity: 1;
+}
+
+.to-top-arrow {
+  display: grid;
+  place-items: center;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(var(--nav-blur));
+  backdrop-filter: blur(var(--nav-blur));
+  border: 1px solid var(--nav-border);
+  border-radius: calc(1 * var(--base-rem));
+}
+
+.to-top-arrow svg {
+  width: 58%;
+  height: 58%;
+}
+
+.to-top:hover .to-top-arrow {
+  border-color: rgb(255 255 255 / 45%);
+}
+
+.to-top:active .to-top-arrow {
+  transform: scale(0.9);
+}
+
+.to-top-pet {
+  width: 100%;
+  height: auto;
+  /* A flat picture turning like a coin: edge-on it vanishes for an instant,
+     then shows mirrored. */
+  animation: to-top-spin var(--spin-time) linear infinite;
+}
+
+@keyframes to-top-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* On a narrow write-up page the contents button is at the top right; the
+   arrow and character step aside while its list is open over them. */
+@media (max-width: 59.99rem) {
+  body:has(.toc-open) .to-top {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top,
+  .to-top-arrow,
+  .to-top-pet {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Folder panel on the Write-ups page (src/components/FolderTree.astro): the
+   nav bar's glass (--nav-bg, --nav-blur in theme.css), a thin line from each
+   folder name to its count, small capitals on the top-level folders, and the
+   search box with the expand/close-all button. */
+
+.tree-pane {
+  -webkit-backdrop-filter: blur(var(--nav-blur));
+  backdrop-filter: blur(var(--nav-blur));
+}
+
+/* One font and weight for every name; only the top level is in capitals. */
+.tree-pane,
+.tree-search {
+  font-family: var(--font-body);
+}
+
+.tree-summary .tree-name {
+  order: 1;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tree > .tree-folder > .tree-summary .tree-name {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tree-summary::after {
+  content: '';
+  order: 2;
+  flex: 1;
+  height: 1px;
+  align-self: center;
+  background: var(--nav-border);
+}
+
+.tree-summary .count {
+  order: 3;
+  margin-left: 0;
+}
+
+.tree [hidden] {
+  display: none;
+}
+
+.tree-tools {
+  margin-bottom: 0.75rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tree-search,
+.tree-expand {
+  color: var(--color-text);
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--radius);
+}
+
+.tree-search {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+.tree-search::placeholder {
+  color: var(--color-muted);
+}
+
+.tree-expand {
+  flex: none;
+  width: 2.1rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.tree-search:hover,
+.tree-expand:hover {
+  border-color: rgb(255 255 255 / 45%);
+}
+
+.tree-expand svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.tree-expand .icon-collapse,
+.tree-expand[data-expanded] .icon-expand {
+  display: none;
+}
+
+.tree-expand[data-expanded] .icon-collapse {
+  display: block;
+}
+
+/* On phones the list slides over the page text, so it is darker and blurrier. */
+@media (max-width: 59.99rem) {
+  .tree-pane {
+    background: rgb(11 26 48 / 82%);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  /* 1rem keeps phones from zooming in when the box is tapped. */
+  .tree-search {
+    font-size: 1rem;
+  }
+}
+
+/* Glass (the nav bar's, see theme.css) on the folders button, and on the
+   table of contents that opens over the text on wide screens. Phones keep the
+   solid contents panel: it opens over text and would be hard to read. */
+
+.tree-toggle {
+  -webkit-backdrop-filter: blur(var(--nav-blur));
+  backdrop-filter: blur(var(--nav-blur));
+}
+
+@media (min-width: 60rem) {
+  .toc-panel {
+    background: var(--nav-bg);
+    border-color: var(--nav-border);
+    -webkit-backdrop-filter: blur(var(--nav-blur));
+    backdrop-filter: blur(var(--nav-blur));
+  }
+}
+
+/* Page transition: when you click a link to another page of the site, the page
+   you leave fades out and the page you go to fades in while rising a little.
+   The nav bar stays still. Browsers without this feature
+   (Firefox) just change page as before, and visitors who asked for "reduce
+   motion" get no transition. */
+
+:root {
+  /* How long the fade takes. */
+  --page-fade-time: 0.3s;
+  /* How far the new page rises while it fades in. */
+  --page-rise: 8px;
+  /* Going to a deeper page (sink) or a shallower one (surface): how far the
+     page moves, and how long it takes. */
+  --page-move: 40px;
+  --page-move-time: 0.35s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--page-fade-time);
+    animation-timing-function: ease;
+  }
+
+  /* The page rises; the nav bar, which looks the same on every page, stays.
+     The glass folder panel is deliberately not given a name of its own: as a
+     separate layer its blur lands on the other page and flashes. */
+  ::view-transition-new(root) {
+    animation-name: page-in;
+  }
+
+  /* Sink: the page you leave goes up, the new one comes up from below.
+     Surface: the other way round. Which one is decided in Base.astro. */
+  html:active-view-transition-type(sink)::view-transition-old(root) {
+    animation-name: move-up-out;
+  }
+
+  html:active-view-transition-type(sink)::view-transition-new(root) {
+    animation-name: move-up-in;
+  }
+
+  html:active-view-transition-type(rise)::view-transition-old(root) {
+    animation-name: move-down-out;
+  }
+
+  html:active-view-transition-type(rise)::view-transition-new(root) {
+    animation-name: move-down-in;
+  }
+
+  html:active-view-transition-type(sink)::view-transition-old(root),
+  html:active-view-transition-type(sink)::view-transition-new(root),
+  html:active-view-transition-type(rise)::view-transition-old(root),
+  html:active-view-transition-type(rise)::view-transition-new(root) {
+    animation-duration: var(--page-move-time);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--page-rise));
+  }
+}
+
+@keyframes move-up-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--page-move)));
+  }
+}
+
+@keyframes move-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--page-move));
+  }
+}
+
+@keyframes move-down-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--page-move));
+  }
+}
+
+@keyframes move-down-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--page-move)));
+  }
+}
+
+/* Level 2 pages (see Base.astro) have a slightly darker background, so it feels
+   like being deeper. 0% is no change, 100% is black. */
+html[data-level="2"] {
+  --depth-dark: 12%;
 }

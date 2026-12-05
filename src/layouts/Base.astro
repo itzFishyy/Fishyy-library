@@ -1,6 +1,7 @@
 ---
 import '../styles/theme.css';
 import '../styles/global.css';
+import BackToTop from '../components/BackToTop.astro';
 import Bubbles from '../components/Bubbles.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -28,6 +29,30 @@ const pageTitle = title ? `${title} · ${site.title}` : site.title;
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{pageTitle}</title>
+    <!--
+      How deep a page is: Home is 0, Write-ups and Archive are 1, every other
+      page is 2. The page gets it as data-level on <html> (level 2 has a darker
+      background, see "--depth-dark" in global.css), and when you change page,
+      going to a bigger level sinks, a smaller one surfaces, the same level just
+      fades (the look is under "Page transition" in global.css).
+    -->
+    <script is:inline>
+      (function () {
+        function level(url) {
+          var path = new URL(url).pathname.replace(/\/+$/, "");
+          return path === "" ? 0 : path === "/writeups" || path === "/archive" ? 1 : 2;
+        }
+        document.documentElement.dataset.level = level(location.href);
+        addEventListener("pagereveal", function (event) {
+          var nav = window.navigation;
+          if (!event.viewTransition || !nav || !nav.activation || !nav.activation.from) return;
+          var from = level(nav.activation.from.url);
+          var to = level(nav.activation.entry.url);
+          if (to > from) event.viewTransition.types.add("sink");
+          else if (to < from) event.viewTransition.types.add("rise");
+        });
+      })();
+    </script>
     <!-- A page can add its own lines here, e.g. the homepage's loading scene. -->
     <slot name="head" />
   </head>
@@ -40,5 +65,6 @@ const pageTitle = title ? `${title} · ${site.title}` : site.title;
     </main>
     <Footer />
     <SearchDialog />
+    <BackToTop />
   </body>
 </html>

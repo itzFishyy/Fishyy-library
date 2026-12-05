@@ -21,6 +21,32 @@ const parts = openPath.split('/').filter(Boolean);
 const openPaths = parts.map((_, index) => parts.slice(0, index + 1).join('/'));
 ---
 
+<div class="tree-tools">
+  <input
+    class="tree-search"
+    type="search"
+    placeholder="Search folders…"
+    aria-label="Search folders and write-ups"
+    data-tree-search
+  />
+  <button
+    class="tree-expand"
+    type="button"
+    title="Expand all folders"
+    aria-label="Expand all folders"
+    data-tree-expand
+  >
+    <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m7 15 5 5 5-5"></path>
+      <path d="m7 9 5-5 5 5"></path>
+    </svg>
+    <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m7 20 5-5 5 5"></path>
+      <path d="m7 4 5 5 5-5"></path>
+    </svg>
+  </button>
+</div>
+
 <nav class="tree" aria-label="Write-up folders" data-tree>
   {
     root.folders.map((node) => (
@@ -51,6 +77,7 @@ const openPaths = parts.map((_, index) => parts.slice(0, index + 1).join('/'));
     )
   }
   {root.count === 0 && <p class="muted tree-empty">No write-ups yet.</p>}
+  <p class="muted tree-empty tree-nomatch" hidden>Nothing matches.</p>
 </nav>
 
 <!--
@@ -73,6 +100,7 @@ const openPaths = parts.map((_, index) => parts.slice(0, index + 1).join('/'));
       // The folders holding the page being shown always start open.
       if (!folder.hasAttribute('data-on-path') && path in saved) folder.open = !!saved[path];
       folder.addEventListener('toggle', function () {
+        if (window.folderSearching) return; // a search opens folders only for a moment
         saved[path] = folder.open;
         try {
           localStorage.setItem('folders-open', JSON.stringify(saved));
@@ -101,5 +129,115 @@ const openPaths = parts.map((_, index) => parts.slice(0, index + 1).join('/'));
         sessionStorage.setItem('folders-scroll', String(pane.scrollTop));
       } catch (e) {}
     });
+  })();
+</script>
+
+<!--
+  The search box and the expand/close-all button above the list.
+  A search hides what does not match and opens the folders holding a match;
+  clearing it puts the folders back as they were.
+-->
+<script is:inline>
+  (function () {
+    var tree = document.querySelector('[data-tree]');
+    var box = document.querySelector('[data-tree-search]');
+    var button = document.querySelector('[data-tree-expand]');
+    if (!tree || !box || !button) return;
+
+    var folders = tree.querySelectorAll('details.tree-folder');
+    var none = tree.querySelector('.tree-nomatch');
+    var before = null; // which folders were open before the search
+
+    function setAll(open) {
+      folders.forEach(function (f) {
+        f.open = open;
+      });
+    }
+
+    function allOpen() {
+      return Array.prototype.every.call(folders, function (f) {
+        return f.open;
+      });
+    }
+
+    function syncButton() {
+      var open = allOpen();
+      var label = open ? 'Close all folders' : 'Expand all folders';
+      button.toggleAttribute('data-expanded', open);
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
+
+    // Shows a folder if its name, a write-up in it, or a folder in it matches.
+    // A folder whose own name matches shows everything inside it.
+    function visit(folder, q, inherited) {
+      var name = folder.querySelector(':scope > summary .tree-name').textContent.toLowerCase();
+      var self = inherited || name.indexOf(q) !== -1;
+      var any = false;
+      folder.querySelectorAll(':scope > .tree-children > details.tree-folder').forEach(function (child) {
+        if (visit(child, q, self)) any = true;
+      });
+      folder.querySelectorAll(':scope > .tree-children > .tree-list > li').forEach(function (li) {
+        var hit = self || li.textContent.toLowerCase().indexOf(q) !== -1;
+        li.hidden = !hit;
+        if (hit) any = true;
+      });
+      var show = self || any;
+      folder.hidden = !show;
+      if (show) folder.open = true;
+      return show;
+    }
+
+    function search() {
+      var q = box.value.trim().toLowerCase();
+      if (q && !before) {
+        before = Array.prototype.map.call(folders, function (f) {
+          return f.open;
+        });
+      }
+      window.folderSearching = !!q;
+      var found = false;
+      if (q) {
+        tree.querySelectorAll(':scope > details.tree-folder').forEach(function (f) {
+          if (visit(f, q, false)) found = true;
+        });
+        tree.querySelectorAll(':scope > .tree-loose li').forEach(function (li) {
+          var hit = li.textContent.toLowerCase().indexOf(q) !== -1;
+          li.hidden = !hit;
+          if (hit) found = true;
+        });
+      } else {
+        tree.querySelectorAll('[hidden]').forEach(function (el) {
+          if (el !== none) el.hidden = false;
+        });
+        if (before) {
+          folders.forEach(function (f, i) {
+            f.open = before[i];
+          });
+          before = null;
+        }
+      }
+      none.hidden = !q || found;
+      syncButton();
+    }
+
+    box.addEventListener('input', search);
+    box.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && box.value) {
+        box.value = '';
+        search();
+        event.stopPropagation();
+      }
+    });
+
+    button.addEventListener('click', function () {
+      if (before) before = null; // the choice replaces what the search remembered
+      setAll(!allOpen());
+      syncButton();
+    });
+
+    // "toggle" does not bubble, so listen on the way down.
+    tree.addEventListener('toggle', syncButton, true);
+    syncButton();
   })();
 </script>
