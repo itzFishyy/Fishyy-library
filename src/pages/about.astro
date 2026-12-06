@@ -1,61 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
 import FriendsList from '../components/FriendsList.astro';
-import { categoryUrl, countSources, getWriteups, groupByCategory } from '../lib/writeups';
 import { site } from '../site.config';
-
-const writeups = await getWriteups();
-const sourceCount = countSources(writeups);
-const categories = groupByCategory(writeups).sort((a, b) => b.entries.length - a.entries.length);
+import { icons } from '../lib/icons';
 ---
 
 <Base title="About">
-  <div class="container narrow">
-    <h1 class="page-title">About {site.author}</h1>
-    <p class="page-subtitle">
-      {
-        `${writeups.length} ${writeups.length === 1 ? 'write-up' : 'write-ups'} from ${sourceCount} ${sourceCount === 1 ? 'source' : 'sources'}`
-      }
-    </p>
+  <div class="container about">
+    <h1 class="about-me">About me</h1>
 
-    {site.about.map((paragraph) => <p>{paragraph}</p>)}
+    <div class="about-body">
+      <div class="about-art">
+        <img src="/home/about-art.webp" alt="Two drawings of the same character, one sitting and one holding their forehead" width="1263" height="1273" />
+        <span class="about-name" aria-hidden="true">{site.author}</span>
+        {/* Soft blocks behind the picture, echoing its windows (colours and places: look in global.css). */}
+        <span class="about-block about-block-1" aria-hidden="true"></span>
+        <span class="about-block about-block-2" aria-hidden="true"></span>
+        <span class="about-block about-block-3" aria-hidden="true"></span>
+        <span class="about-block about-block-4" aria-hidden="true"></span>
+        <p class="about-caption">{site.title}</p>
+      </div>
 
-    {
-      site.links.length > 0 && (
-        <>
-          <h2>Find me</h2>
-          <ul>
-            {site.links.map((link) => (
-              <li>
-                <a href={link.url} rel="noopener">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )
-    }
+      <div class="about-text">
+        {/* The first line ("Hi, I'm ...") is already said by the big name beside the picture. */}
+        {site.about.slice(1).map((paragraph) => <p class="about-lead">{paragraph}</p>)}
 
-    {
-      categories.length > 0 && (
-        <>
-          <h2>Categories</h2>
-          <ul class="tags">
-            {categories.map((category) => (
-              <li>
-                <a class="tag" href={categoryUrl(category.label)}>
-                  {category.label} ({category.entries.length})
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )
-    }
+        {/* The longer introduction goes here when you have it: just change this sentence. */}
+        <p class="about-intro">Detailed introduction will be here</p>
 
-    <h2 id="friends">Friends</h2>
-    <p class="muted"> </p>
-    <FriendsList />
+        {
+          site.links.length > 0 && (
+            <>
+              <h2>Find me</h2>
+              <ul>
+                {site.links.map((link) => {
+                  const icon = icons[link.label.toLowerCase()];
+                  return (
+                    <li>
+                      <a href={link.url} rel="noopener">
+                        {icon && (
+                          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d={icon} />
+                          </svg>
+                        )}
+                        <span>{link.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )
+        }
+
+        <h2 id="friends">Friends</h2>
+        <FriendsList />
+      </div>
+    </div>
   </div>
 </Base>

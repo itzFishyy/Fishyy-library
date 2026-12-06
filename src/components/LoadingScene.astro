@@ -16,23 +16,34 @@ interface Sprite {
   /** Degrees, clockwise. */
   rot?: number;
   opacity?: number;
+  /** Sways a little with the ripples (the line and the bait). 'mirror' is for
+   *  their reflections in the water, which swing the other way round. */
+  sway?: boolean | 'mirror';
 }
 
 const sprites: Sprite[] = [
   // The angler on the ship, the rod, the fishing line and the bait.
   { img: 'angler', x: 71.9, y: 65.2, w: 4.8, h: 7.9 },
-  { x: 64.5, y: 67.6, w: 3.0, h: 18.0, flipH: true },
+  { x: 64.5, y: 67.6, w: 3.0, h: 18.0, flipH: true, sway: true },
   { img: 'rod', x: 67.3, y: 66.9, w: 6.0, h: 7.6, flipH: true },
-  { img: 'bait', x: 63.2, y: 84.3, w: 2.1, h: 3.4, flipH: true, rot: 9.6 },
+  { img: 'bait', x: 63.2, y: 84.3, w: 2.1, h: 3.4, flipH: true, rot: 9.6, sway: true },
   // Their reflections in the water.
   { img: 'angler', x: 71.2, y: 90.5, w: 4.8, h: 7.9, flipV: true, opacity: 0.35 },
-  { x: 65.5, y: 89.0, w: 0.8, h: 8.0, flipH: true, flipV: true, rot: 335.3, opacity: 0.2 },
+  { x: 65.5, y: 89.0, w: 0.8, h: 8.0, flipH: true, flipV: true, rot: 335.3, opacity: 0.2, sway: 'mirror' },
   { img: 'rod', x: 66.7, y: 89.2, w: 6.0, h: 7.6, flipH: true, flipV: true, opacity: 0.35 },
-  { img: 'bait', x: 63.5, y: 87.5, w: 2.1, h: 3.4, flipH: true, flipV: true, rot: 325.7, opacity: 0.35 },
+  { img: 'bait', x: 63.5, y: 87.5, w: 2.1, h: 3.4, flipH: true, flipV: true, rot: 325.7, opacity: 0.35, sway: 'mirror' },
 ];
 
 // Lying on the island; drawn after the island so it is in front of it.
 const napper: Sprite = { img: 'napper', x: 29.0, y: 64.1, w: 5.2, h: 9.3, flipH: true, rot: 346.4 };
+
+// The short white dash on the water under the bait (the slide's "Straight
+// Connector 23"), and the two thin rings that spread from it while the scene
+// is shown by the "What's up here?" button. Same units as the sprites.
+const dash = { x: 63.81, y: 87.59, w: 0.813, h: 0.19 };
+const ring = { x: 63.4, y: 87.4, w: 1.64, h: 0.5 };
+const box = (b: { x: number; y: number; w: number; h: number }) =>
+  `left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%`;
 
 const place = (s: Sprite) =>
   [
@@ -52,16 +63,24 @@ const place = (s: Sprite) =>
       <div class="surface-ocean"></div>
       <p class="surface-loading">LOADING…</p>
       {
-        sprites.map((sprite) =>
-          sprite.img ? (
+        sprites.map((sprite) => {
+          const item = sprite.img ? (
             <div class="surface-sprite" style={place(sprite)} />
           ) : (
             <svg class="surface-line" style={place(sprite)} viewBox="0 0 368300 1231900" preserveAspectRatio="none">
               <path d="M0 0C42333 252941 84667 505883 146050 711200 207433 916517 319617 1138767 368300 1231900" />
             </svg>
-          )
-        )
+          );
+          // The wrapper keeps the item in the same place in the stacking order
+          // (the line stays behind the rod), and lets it sway (see home.css).
+          return sprite.sway ? <div class={sprite.sway === 'mirror' ? 'surface-sway surface-sway-mirror' : 'surface-sway'}>{item}</div> : item;
+        })
       }
+      <div class="surface-drift">
+        <div class="surface-dash" style={box(dash)}></div>
+        <div class="surface-ring" style={box(ring)}></div>
+        <div class="surface-ring" style={box(ring)}></div>
+      </div>
       <div class="surface-island"></div>
       <div class="surface-sprite" style={place(napper)}></div>
     </div>

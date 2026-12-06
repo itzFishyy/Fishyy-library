@@ -88,6 +88,15 @@ const tags = groupByTag(writeups).sort(byCount);
   -->
   <section class="sea">
     <LoadingScene />
+
+    <!-- Rises to the sea surface (the loading scene) and, from there, dives again. See the script at the end. -->
+    <button class="surface-up" type="button" data-rise>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 14 6-6 6 6"></path>
+        <path d="m6 20 6-6 6 6" opacity=".45"></path>
+      </svg>
+      <span>What’s up here?</span>
+    </button>
     <div class="sea-shadow" data-sea-shadow></div>
     <!-- The fish, and its reaction to the bait being a tag. Their pictures are
          set in home.css, so a phone, which hides them, never downloads them. -->
@@ -120,6 +129,14 @@ const tags = groupByTag(writeups).sort(byCount);
     </div>
   </section>
 
+  <!-- Dives back down from the sea surface. Outside the section above on purpose: the section cuts off the clicks of anything that sticks out of it. -->
+  <button class="surface-down" type="button" data-dive aria-label="Dive back down">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 4 6 6 6-6" opacity=".45"></path>
+      <path d="m6 10 6 6 6-6"></path>
+    </svg>
+  </button>
+
   <!-- Below: shelves and filter buttons in a side column, the write-ups beside them. -->
   <section id="writeups" class="container">
     {
@@ -136,7 +153,18 @@ const tags = groupByTag(writeups).sort(byCount);
         <div class="home-browse" data-filter>
           <aside class="home-side" aria-label="Shelves and filters">
             {/* The heading sits inside the side column so it stays in view with it. */}
-            <h2 class="section-title">Write-ups</h2>
+            <h2 class="section-title">
+              Write-ups
+              {/* The turning character: pictures 1, 4 (mirrored), 2, 3, 2 (mirrored), 4 shown one after another (look in global.css). */}
+              <span class="minos" aria-hidden="true">
+                <img src="/home/minos1.webp" alt="" width="200" height="200" />
+                <img src="/home/minos4.webp" alt="" width="200" height="200" />
+                <img src="/home/minos2.webp" alt="" width="200" height="200" />
+                <img src="/home/minos3.webp" alt="" width="200" height="200" />
+                <img src="/home/minos2.webp" alt="" width="200" height="200" />
+                <img src="/home/minos4.webp" alt="" width="200" height="200" />
+              </span>
+            </h2>
             {shelves.length > 0 && (
               <div class="side-block">
                 <h3 class="side-title">Shelves</h3>
@@ -354,5 +382,64 @@ const tags = groupByTag(writeups).sort(byCount);
     };
     document.addEventListener('scroll', fade, { passive: true });
     fade();
+  }
+</script>
+
+<script>
+  // "What's up here?" takes the page up to the sea surface (the loading scene,
+  // without the word LOADING): first the hook, the tag and the navigation bar
+  // lift away, then the view glides up. The arrow in the corner dives back,
+  // exactly like the entrance in the script at the top. The looks are in
+  // home.css.
+  const root = document.documentElement;
+  const up = document.querySelector<HTMLButtonElement>('[data-rise]');
+  const down = document.querySelector<HTMLButtonElement>('[data-dive]');
+
+  if (up && down) {
+    // Visitors who asked for less motion get no waiting around: it all happens at once.
+    const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
+    const LIFT = 600 * k; // keep equal to --lift-time in home.css
+    const LEAD = LIFT; // the view starts rising this long after the click (after the lift is over)
+    const RISE = 750 * k; // keep equal to --dive-time in home.css
+    const DROP = 1000 * k; // the hook and tag coming down again, plus a little margin
+    const names = ['lifting', 'intro', 'intro-rise', 'surfaced', 'intro-dive', 'intro-drop'];
+    let busy = false;
+
+    up.addEventListener('click', () => {
+      // Not while the entrance is playing, nor halfway through a move.
+      if (busy || root.classList.contains('intro')) return;
+      busy = true;
+      window.scrollTo(0, 0);
+      // The hook, tag and navigation bar start lifting away first...
+      root.classList.add('lifting');
+      // ...and a little later the view glides up: start from the dived look, then let go of it.
+      setTimeout(() => {
+        root.classList.add('intro', 'intro-rise', 'surfaced', 'intro-dive');
+        root.classList.remove('lifting');
+        void document.body.offsetHeight;
+        root.classList.remove('intro-dive');
+        setTimeout(() => {
+          busy = false;
+          down.focus();
+        }, RISE);
+      }, LEAD);
+    });
+
+    down.addEventListener('click', () => {
+      if (busy || !root.classList.contains('surfaced')) return;
+      busy = true;
+      root.classList.add('intro-dive');
+      setTimeout(() => root.classList.add('intro-drop'), RISE);
+      setTimeout(() => {
+        root.classList.remove(...names);
+        busy = false;
+        up.focus();
+      }, RISE + DROP);
+    });
+
+    // Coming back with the Back button must not show the scene half way.
+    addEventListener('pageshow', (event) => {
+      if (event.persisted && root.classList.contains('surfaced')) root.classList.remove(...names);
+    });
   }
 </script>

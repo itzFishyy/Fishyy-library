@@ -150,3 +150,11 @@ html {
     --site-scale: 1.1;
   }
 }
+
+/* The script font of the name on the About page (public/fonts/RougeScript-Regular.ttf). */
+@font-face {
+  font-family: 'Rouge Script';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/RougeScript-Regular.ttf') format('truetype');
+}

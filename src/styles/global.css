@@ -868,7 +868,7 @@ kbd {
 }
 
 .shelf-list a {
-  padding: 0.35rem 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -2053,5 +2053,346 @@ a.friend-name:focus-visible {
 /* Level 2 pages (see Base.astro) have a slightly darker background, so it feels
    like being deeper. 0% is no change, 100% is black. */
 html[data-level="2"] {
-  --depth-dark: 12%;
+  --depth-dark: 20%;
+}
+
+/* ---------- The turning character beside "Write-ups" on the homepage ---------- */
+
+/*
+ * Pictures 1, 4 (mirrored), 2, 3, 2 (mirrored), 4 (public/home/minos1.webp to minos4.webp)
+ * shown one after another and round again, so the character seems to turn. It does
+ * not take any room: it floats beside the heading, its right side lined up
+ * with the right edge of the numbers in the list below.
+ */
+.home-side .section-title {
+  position: relative;
+}
+
+.minos {
+  /* How long each picture is shown. A full turn is six times this. */
+  --minos-frame: 0.1s;
+  /* How tall (and wide) the picture is. */
+  --minos-size: 84px;
+  /* Where the character's right side is inside the first picture, from 0 (left
+     edge) to 1 (right edge): this is what makes it line up with the numbers. */
+  --minos-edge: 0.803;
+
+  position: absolute;
+  top: -2px;
+  right: calc(0.5rem - (1 - var(--minos-edge)) * var(--minos-size));
+  width: var(--minos-size);
+  height: var(--minos-size);
+  pointer-events: none;
+}
+
+.minos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.minos img:first-child {
+  opacity: 1;
+}
+
+/* The second picture is the fourth one, and the fifth the second one, turned the other way round. */
+.minos img:nth-child(2),
+.minos img:nth-child(5) {
+  transform: scaleX(-1);
+}
+
+@keyframes minos-show {
+  0% {
+    opacity: 1;
+  }
+
+  16.667%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Visitors who asked for less motion see the front picture, standing still. */
+@media (prefers-reduced-motion: no-preference) {
+  .minos img {
+    animation: minos-show calc(6 * var(--minos-frame)) steps(1, end) infinite;
+  }
+
+  .minos img:nth-child(2) {
+    animation-delay: calc(-5 * var(--minos-frame));
+  }
+
+  .minos img:nth-child(3) {
+    animation-delay: calc(-4 * var(--minos-frame));
+  }
+
+  .minos img:nth-child(4) {
+    animation-delay: calc(-3 * var(--minos-frame));
+  }
+
+  .minos img:nth-child(5) {
+    animation-delay: calc(-2 * var(--minos-frame));
+  }
+
+  .minos img:nth-child(6) {
+    animation-delay: calc(-1 * var(--minos-frame));
+  }
+}
+
+/* The picture's empty edge reaches a little past the side column. */
+@media (min-width: 60rem) {
+  .home-side {
+    overflow-x: hidden;
+  }
+}
+
+/* ---------- The dog drifting along the footer ---------- */
+
+/*
+ * public/home/toby_ship.png (a dog on a seahorse) swims from the left edge to the right edge of the
+ * footer behind its text, bobbing and slowly turning over, then starts again.
+ * It sits above the page's background and below everything else.
+ */
+.site-footer {
+  position: relative;
+  /* Keeps the dog behind the text but inside the footer, and cuts it off at the edges. */
+  isolation: isolate;
+  overflow: clip;
+}
+
+.swimmer {
+  /* Seconds to cross from one edge to the other. */
+  --swim-time: 30s;
+  /* Seconds for one full turn. */
+  --swim-turn: 10s;
+  /* How far it bobs up and down, and seconds for one bob. */
+  --swim-bob: 6px;
+  --swim-bob-time: 4s;
+  /* Its width. The strip is 70px tall: at 58px it still fits while turning
+     over and bobbing. Make it bigger and the corners are cut off as it turns. */
+  --swim-size: 58px;
+  /* Height divided by width of the picture. */
+  --swim-ratio: 0.632;
+  /* 1 is solid, 0 invisible. */
+  --swim-opacity: 0.3;
+
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: var(--swim-size);
+  height: calc(var(--swim-size) * var(--swim-ratio));
+  margin: calc(var(--swim-size) * var(--swim-ratio) / -2) 0 0 calc(var(--swim-size) / -2);
+  opacity: var(--swim-opacity);
+  pointer-events: none;
+}
+
+@keyframes swim-across {
+  from {
+    left: calc(-1 * var(--swim-size));
+  }
+
+  to {
+    left: calc(100% + var(--swim-size));
+  }
+}
+
+@keyframes swim-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes swim-bob {
+  50% {
+    translate: 0 var(--swim-bob);
+  }
+}
+
+/* Visitors who asked for less motion see it resting in the middle. */
+@media (prefers-reduced-motion: no-preference) {
+  .swimmer {
+    animation:
+      swim-across var(--swim-time) linear infinite,
+      swim-turn var(--swim-turn) linear infinite,
+      swim-bob var(--swim-bob-time) ease-in-out infinite;
+  }
+}
+
+/* ---------- The About page ---------- */
+
+/*
+ * "About me" on top, the two-character picture on the left with the name in
+ * script writing over its top right corner, and the text on the right.
+ * The sizes come from the PowerPoint design (1pt of the slide = 1/12rem).
+ * The name's size and place are in percent of the picture's width (cqw), so
+ * they follow the picture when it gets smaller on a phone.
+ */
+.about-me {
+  margin: 0 0 2.7rem 1.35rem;
+  font-size: 1.5rem;
+}
+
+.about-body {
+  display: grid;
+  grid-template-columns: minmax(0, 26.3rem) minmax(0, 1fr);
+  gap: 0 3.4rem;
+  align-items: start;
+}
+
+.about-art {
+  position: relative;
+  /* So the blocks (z-index -1) stay behind the picture but above the page. */
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+.about-art img {
+  display: block;
+  width: 100%;
+}
+
+.about-name {
+  /* Size of the name, and where it sits (from the picture's top left). */
+  --name-size: 30.4cqw;
+  --name-left: 49.6cqw;
+  --name-top: -10.8cqw;
+
+  position: absolute;
+  left: var(--name-left);
+  top: var(--name-top);
+  font-family: 'Rouge Script', cursive;
+  font-size: var(--name-size);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fff;
+  pointer-events: none;
+}
+
+/* The blocks behind the picture: left, top, width and height are in percent of
+   the picture; the colour is a colour with its see-through amount. */
+.about-block {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.about-block-1 {
+  left: -6%;
+  top: 21.2%;
+  width: 30%;
+  height: 53.1%;
+  background: rgb(8 18 36 / 75%);
+}
+
+.about-block-2 {
+  left: 30%;
+  top: 1.9%;
+  width: 26%;
+  height: 34.8%;
+  background: rgb(95 150 230 / 28%);
+}
+
+.about-block-3 {
+  left: 62%;
+  top: 32.8%;
+  width: 30%;
+  height: 59.9%;
+  background: rgb(127 184 255 / 14%);
+}
+
+/* The thin bar the lower left hand rests in. */
+.about-block-4 {
+  left: -6%;
+  top: 81.3%;
+  width: 50%;
+  height: 5.2%;
+  background: rgb(127 184 255 / 45%);
+}
+
+/* The small line under the picture. */
+.about-caption {
+  position: absolute;
+  left: 8%;
+  top: 100%;
+  width: fit-content;
+  white-space: nowrap;
+  margin: 0.8rem 0 0;
+  padding-bottom: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-text {
+  margin-top: -1.8rem;
+}
+
+.about-lead {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 2.333rem;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.about-intro {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+.about-text h2 {
+  margin: 0.8rem 0 0.6rem;
+  font-size: 1.625rem;
+}
+
+.about-text > ul:not(.friend-list) {
+  padding: 0;
+  list-style: none;
+}
+
+.about-text > ul:not(.friend-list) > li {
+  margin: 0.45rem 0;
+  font-size: 1.19rem;
+}
+
+.about-text > ul:not(.friend-list) a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.about-text > ul:not(.friend-list) svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+@media (max-width: 52rem) {
+  .about-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .about-art {
+    /* A little narrower, so the name (which reaches past the picture's right edge) fits. */
+    width: 90%;
+    max-width: 26.3rem;
+    /* Room for the caption under it. */
+    margin-bottom: 2.5rem;
+  }
+
+  .about-text {
+    margin-top: 0;
+  }
+}
+
+/* About page, on phones: the picture sits a little further to the right. */
+@media (max-width: 36rem) {
+  .about-art {
+    margin-left: 0.5rem;
+  }
 }

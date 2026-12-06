@@ -3,5 +3,20 @@ import { site } from '../site.config';
 ---
 
 <footer class="site-footer">
+  {/* A faint dog on a seahorse drifting along behind the text (look in global.css). */}
+  <img class="swimmer" src="/home/toby_ship.png" alt="" width="174" height="110" aria-hidden="true" />
   © {new Date().getFullYear()} {site.author} · {site.title}
 </footer>
+<script is:inline>
+  // The dog follows the clock, not the page: it is always as far along as the
+  // time says, so it carries on from page to page instead of starting again.
+  (function () {
+    var dog = document.querySelector('.swimmer');
+    if (!dog) return;
+    var times = getComputedStyle(dog).animationDuration.split(',').map(parseFloat);
+    if (!times.every(function (t) { return t > 0; })) return; // reduce motion: no animation
+    dog.style.animationDelay = times
+      .map(function (t) { return '-' + ((Date.now() / 1000) % t) + 's'; })
+      .join(',');
+  })();
+</script>

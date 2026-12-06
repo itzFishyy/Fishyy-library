@@ -148,13 +148,14 @@ body:has(.sea) {
    the bottom of the first screen, --dark how dark it is. */
 .sea-shadow::before,
 .tag-shadow::before {
+  --tail: 8svh;
   --shade: linear-gradient(
     to bottom,
     rgb(19 42 88 / calc(0.16 * var(--dark))) var(--start),
     rgb(19 42 88 / calc(0.34 * var(--dark))) calc(var(--start) + var(--reach) * 0.5),
     rgb(19 42 88 / calc(0.66 * var(--dark))) calc(var(--start) + var(--reach) * 0.8),
     rgb(19 42 88 / var(--dark)) calc(var(--start) + var(--reach)),
-    rgb(19 42 88 / 0%) calc(var(--start) + var(--reach) + 8svh)
+    rgb(19 42 88 / 0%) calc(var(--start) + var(--reach) + var(--tail))
   );
 
   content: '';
@@ -851,5 +852,327 @@ html.intro-drop .site-header {
     height: auto;
     font-size: min(calc(10 * var(--su)), 20vw);
     transform: translateX(-50%);
+  }
+}
+
+/* ---------- "What's up here?": the sea surface on request ---------- */
+
+/*
+ * The button under the site name takes the page up to the loading scene, the
+ * entrance played backwards: the hook, the tag and the navigation bar lift
+ * away, and a little later the view glides up (carrying the light rays and
+ * the fish's shadow with it). The arrow in the bottom-left corner
+ * dives again, exactly like the entrance. The script is at the end of
+ * src/pages/index.astro. On top of the entrance's names it uses:
+ *   lifting     the hook, the tag and the navigation bar are lifting away
+ *   intro-rise  the scene was asked for: the moves are animated both ways
+ *   surfaced    the scene stays until the visitor dives
+ */
+
+:root {
+  /* Seconds for one ring under the bait to spread out and fade. */
+  --ripple-time: 2.4s;
+  /* The two arrows: how long they take to fade in, and the slow up-and-down
+     of their arrowheads (how far, and seconds for one trip). */
+  --appear-time: 0.5s;
+  --bob: 3px;
+  --bob-time: 1.8s;
+  /* The way up: how long the hook, tag and navigation bar take to lift away
+     (keep equal to LIFT in src/pages/index.astro). The view starts to glide
+     up a little later: LEAD there, in milliseconds. */
+  --lift-time: 0.6s;
+  /* How fast the light rays fade away when the view starts rising. */
+  --ray-out-time: 0.15s;
+}
+
+
+.surface-up,
+.surface-down {
+  position: absolute;
+  z-index: 5;
+  left: calc(2.25 * var(--base-rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  font: inherit;
+  font-size: calc(0.9 * var(--base-rem));
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 50%);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.surface-up svg,
+.surface-down svg {
+  width: calc(1.25 * var(--base-rem));
+  height: calc(1.25 * var(--base-rem));
+  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 50%));
+}
+
+/* Just under the site name in the navigation bar. It fades in when the
+   entrance is over (and again when you dive back). */
+.surface-up {
+  top: calc(var(--nav-height) + 1.25 * var(--base-rem));
+  transition:
+    opacity var(--appear-time) ease 0.1s,
+    transform var(--appear-time) ease 0.1s;
+}
+
+/* Out of reach (also for the Tab key) while the scene is showing. */
+html.intro .surface-up {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(calc(0.5 * var(--base-rem)));
+}
+
+/* An arrow alone in the bottom-left corner. Fixed to the window (it sits
+   outside the section) so that clicks reach it. */
+.surface-down {
+  display: none;
+  position: fixed;
+  bottom: calc(1.5 * var(--base-rem));
+  padding: calc(0.5 * var(--base-rem));
+}
+
+.surface-down svg {
+  width: calc(2 * var(--base-rem));
+  height: calc(2 * var(--base-rem));
+}
+
+html.surfaced:not(.intro-dive) .surface-down {
+  display: flex;
+}
+
+/* The fish's eye stays open while the page is up (it only pops at the very
+   first arrival). */
+html.surfaced .sea-eye {
+  transform: none;
+}
+
+/* The picture's light rays go up with the view for a moment, instead of
+   being hidden at once: a second copy of the first screen's background, fixed
+   to the view, that fades away (see "ray-out" below). The fish's shadow
+   travels with the view. */
+html.surfaced .sea::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  opacity: 0;
+  background:
+    linear-gradient(to bottom, rgb(19 42 88 / 0%) 80svh, var(--water-deep) 100svh),
+    url('/home/water.webp') center top / max(100%, calc(100svh * 1672 / 941)) auto no-repeat;
+}
+
+html.surfaced .sea-shadow {
+  z-index: 0;
+}
+
+/* The word is only for the real loading. */
+html.surfaced .surface-loading {
+  display: none;
+}
+
+/* The dash on the water under the bait is always there; the rings only when
+   the scene was asked for, and not for visitors who asked for less motion. */
+.surface-dash {
+  position: absolute;
+  min-height: 1px;
+  background: #f2f2f2;
+}
+
+.surface-ring {
+  display: none;
+  position: absolute;
+  border: 1px solid rgb(242 242 242 / 85%);
+  border-radius: 50%;
+}
+
+@keyframes ring-spread {
+  from {
+    transform: scale(0.4);
+    opacity: 0.85;
+  }
+
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes ray-out {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes arrow-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-0.5 * var(--base-rem)));
+  }
+}
+
+@keyframes arrow-bob-up {
+  50% {
+    transform: translateY(calc(-1 * var(--bob)));
+  }
+}
+
+@keyframes arrow-bob-down {
+  50% {
+    transform: translateY(var(--bob));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.surfaced .surface-ring {
+    display: block;
+    animation: ring-spread var(--ripple-time) ease-out infinite;
+  }
+
+  html.surfaced .surface-ring + .surface-ring {
+    animation-delay: calc(var(--ripple-time) / -2);
+  }
+
+  /* The arrow down appears once the page has risen (the dive time). */
+  html.surfaced .surface-down {
+    animation: arrow-in var(--appear-time) ease var(--dive-time) both;
+  }
+
+  .surface-up svg {
+    animation: arrow-bob-up var(--bob-time) ease-in-out infinite;
+  }
+
+  .surface-down svg {
+    animation: arrow-bob-down var(--bob-time) ease-in-out infinite;
+  }
+
+  /* The way up, first part: the hook with its tag and the navigation bar lift
+     away, the tag's shadow fading as it goes so that its lower end is never
+     seen. (The fish's eye stays open.) */
+  html.lifting .sea-drop,
+  html.lifting .site-header {
+    visibility: hidden;
+    transition:
+      transform var(--lift-time) ease-in,
+      visibility 0s linear var(--lift-time);
+  }
+
+  html.lifting .sea-drop {
+    transform: translateY(-110svh);
+  }
+
+  html.lifting .site-header {
+    transform: translateY(calc(-100% - var(--nav-gap) - 2px));
+  }
+
+  html.lifting .tag-shadow::before {
+    /* Longer (the part below the window is made much longer) and fading, so
+       that its lower end is never seen coming into view. */
+    --tail: 150svh;
+    border-image-outset: 0 100vw 260svh;
+    opacity: 0;
+    transition: opacity calc(0.85 * var(--lift-time)) linear;
+  }
+
+  /* Second part, a little after the first has begun: the same glide as the dive. */
+  html.intro-rise .sea {
+    transition: transform var(--dive-time) cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  html.intro-rise:not(.intro-drop) .sea::before {
+    transition: opacity 0.3s ease;
+  }
+
+  /* The rays fade away right at the start of the way up (and stay gone until
+     the dive is over: the plain water fades away then, as in the entrance). */
+  html.surfaced .sea::after {
+    animation: ray-out var(--ray-out-time) ease both;
+  }
+}
+
+/* Not on phones for now: their first screen has no fish and a different scene. */
+@media (max-width: 47.99rem), (orientation: portrait), (max-height: 30rem) {
+  .surface-up {
+    display: none;
+  }
+}
+
+/* ---------- The fishing line and bait sway with the ripples ---------- */
+
+/*
+ * While the scene is shown by the "What's up here?" button, the line and the
+ * bait swing a little around the rod's tip, once for every ripple (--ripple-time),
+ * and the dash and rings slide with the bait's lower end. Their reflections in
+ * the water swing around the reflected tip the other way round, so they follow
+ * the real ones. The line stays behind the rod: its wrapper sits where the line
+ * was in LoadingScene.astro.
+ */
+.surface-stage {
+  /* How far the line swings each way. */
+  --sway: 1.2deg;
+}
+
+.surface-sway,
+.surface-drift {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The rod's tip, where the line hangs from (percent of the scene). */
+.surface-sway {
+  transform-origin: 67.5% 67.6%;
+}
+
+/* The reflection hangs from the tip's reflection (the water is at 87.6%, so
+   that is 107.6%) and is half a swing behind: turned the other way round. */
+.surface-sway-mirror {
+  transform-origin: 67.5% 107.6%;
+}
+
+@keyframes surface-sway {
+  from,
+  to {
+    rotate: calc(-1 * var(--sway));
+  }
+
+  50% {
+    rotate: var(--sway);
+  }
+}
+
+/* The bait is 10.35 scene units below the tip, so it moves sideways by that
+   times the sine of the angle (to the left when the line turns clockwise). */
+@keyframes surface-drift {
+  from,
+  to {
+    translate: calc(10.35 * var(--su) * sin(var(--sway))) 0;
+  }
+
+  50% {
+    translate: calc(-10.35 * var(--su) * sin(var(--sway))) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.surfaced .surface-sway {
+    animation: surface-sway var(--ripple-time) ease-in-out infinite;
+  }
+
+  html.surfaced .surface-sway-mirror {
+    animation-delay: calc(var(--ripple-time) / -2);
+  }
+
+  html.surfaced .surface-drift {
+    animation: surface-drift var(--ripple-time) ease-in-out infinite;
   }
 }
