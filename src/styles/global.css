@@ -2396,3 +2396,61 @@ html[data-level="2"] {
     margin-left: 0.5rem;
   }
 }
+
+/* ---------- The search pop-up: how it appears ---------- */
+
+/* It fades in while sliding down a little and growing to its size, and the
+   dimmed page behind it fades in too. (Only for visitors who have not asked
+   for "reduce motion".) */
+.search-dialog {
+  /* How long it takes, and how far above its place it starts. */
+  --search-time: 0.2s;
+  --search-rise: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .search-dialog[open] {
+    animation: search-in var(--search-time) ease-out;
+  }
+
+  .search-dialog[open]::backdrop {
+    animation: search-backdrop-in var(--search-time) ease-out;
+  }
+}
+
+@keyframes search-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--search-rise))) scale(0.97);
+  }
+}
+
+@keyframes search-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- The "????" page: the spinning character above the marks ---------- */
+
+/* public/home/halibut-cannon.png, turning like a coin (the same turn as the
+   back-to-top button's character). */
+.wip-pet {
+  /* Seconds for one full turn. Smaller is faster. */
+  --wip-spin-time: 1.3s;
+  /* How wide it is. */
+  --wip-pet-size: 7.5rem;
+
+  display: block;
+  width: var(--wip-pet-size);
+  height: auto;
+  margin: 0 0 0.75rem;
+  /* A pixel picture stays sharp when it is enlarged. */
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wip-pet {
+    animation: to-top-spin var(--wip-spin-time) linear infinite;
+  }
+}

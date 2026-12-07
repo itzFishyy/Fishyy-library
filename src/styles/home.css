@@ -391,7 +391,7 @@ body:has(.sea) {
     calc(0.004 * var(--tag-radius)) calc(100% - 0.913 * var(--tag-radius))
   );
   /* After the entrance (see "html.intro .tag-shadow" further down). */
-  transition: opacity 0.5s ease;
+  transition: opacity 0.1s ease;
 }
 
 .profile-tag {
@@ -663,7 +663,8 @@ html.intro body {
 /* The slide's whole gradient, moving with the view during the dive. Its
    lower part matches the page background exactly, so removing it afterwards
    changes nothing. The top edge is the slide's gentle curve. */
-html.intro .sea::before {
+html.intro .sea::before,
+html.lifting .sea::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -695,7 +696,8 @@ html.intro .sea::before {
    slide's edge (lower on the left, higher on the right). A browser that
    cannot work out the slant keeps the sharp edge above. */
 @supports (mask-image: linear-gradient(calc(180deg - atan2(1svh, 1vw)), #000, #000)) {
-  html.intro .sea::before {
+  html.intro .sea::before,
+  html.lifting .sea::before {
     clip-path: none;
     -webkit-mask-image: linear-gradient(
       calc(180deg - atan2(8.68svh, 100vw)),
@@ -737,11 +739,23 @@ html.intro-drop .sea-drop {
   transition: transform var(--drop-time) var(--drop-ease);
 }
 
-/* The tag's shadow would cross the screen ahead of the tag on the way down.
-   It stays hidden until the tag hangs still, then fades in. (The fish's
-   shadow needs no rule: it lies under the plain water, which fades away.) */
+/* The tag's shadow is longer than usual while the entrance lasts (the part
+   below the window is made much longer), so that its lower end is never seen
+   coming into view as the tag comes down. Inside the window it looks exactly
+   like the usual shadow, so nothing jumps when the entrance ends. */
 html.intro .tag-shadow::before {
+  --tail: 150svh;
+  border-image-outset: 0 100vw 260svh;
+}
+
+/* It stays hidden until the light starts to fade in, then fades in with it. (The
+   fish's shadow needs no rule: it lies under the plain water, which fades away.) */
+html.intro:not(.intro-drop) .tag-shadow::before {
   opacity: 0;
+}
+
+html.intro-drop .tag-shadow::before {
+  transition: opacity 0.6s ease;
 }
 
 html.intro .sea-eye {
@@ -881,8 +895,6 @@ html.intro-drop .site-header {
      (keep equal to LIFT in src/pages/index.astro). The view starts to glide
      up a little later: LEAD there, in milliseconds. */
   --lift-time: 0.6s;
-  /* How fast the light rays fade away when the view starts rising. */
-  --ray-out-time: 0.15s;
 }
 
 
@@ -953,28 +965,6 @@ html.surfaced .sea-eye {
   transform: none;
 }
 
-/* The picture's light rays go up with the view for a moment, instead of
-   being hidden at once: a second copy of the first screen's background, fixed
-   to the view, that fades away (see "ray-out" below). The fish's shadow
-   travels with the view. */
-html.surfaced .sea::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100svh;
-  opacity: 0;
-  background:
-    linear-gradient(to bottom, rgb(19 42 88 / 0%) 80svh, var(--water-deep) 100svh),
-    url('/home/water.webp') center top / max(100%, calc(100svh * 1672 / 941)) auto no-repeat;
-}
-
-html.surfaced .sea-shadow {
-  z-index: 0;
-}
-
 /* The word is only for the real loading. */
 html.surfaced .surface-loading {
   display: none;
@@ -1007,9 +997,9 @@ html.surfaced .surface-loading {
   }
 }
 
-@keyframes ray-out {
+@keyframes water-in {
   from {
-    opacity: 1;
+    opacity: 0;
   }
 }
 
@@ -1080,7 +1070,7 @@ html.surfaced .surface-loading {
     --tail: 150svh;
     border-image-outset: 0 100vw 260svh;
     opacity: 0;
-    transition: opacity calc(0.85 * var(--lift-time)) linear;
+    transition: opacity var(--lift-time) ease;
   }
 
   /* Second part, a little after the first has begun: the same glide as the dive. */
@@ -1092,10 +1082,11 @@ html.surfaced .surface-loading {
     transition: opacity 0.3s ease;
   }
 
-  /* The rays fade away right at the start of the way up (and stay gone until
-     the dive is over: the plain water fades away then, as in the entrance). */
-  html.surfaced .sea::after {
-    animation: ray-out var(--ray-out-time) ease both;
+  /* The rays fade away smoothly while the tag lifts: the plain water fades in
+     over them, as the entrance fades it away (it stays until the dive is
+     over, then fades away, as in the entrance). */
+  html.lifting .sea::before {
+    animation: water-in var(--lift-time) ease both;
   }
 }
 
