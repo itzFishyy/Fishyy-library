@@ -2241,9 +2241,11 @@ html[data-level="2"] {
   /* Moved down a little without moving anything else. */
   position: relative;
   top: 0.9rem;
+  /* Same font, weight and spacing as the caption under the picture. */
+  font-family: var(--font-body);
   font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.3em;
+  font-weight: 400;
+  letter-spacing: 0.35em;
   text-transform: uppercase;
   color: var(--color-muted);
   border-bottom: 1px solid var(--color-border);
@@ -2482,5 +2484,126 @@ html[data-level="2"] {
 @media (prefers-reduced-motion: no-preference) {
   .wip-pet {
     animation: to-top-spin var(--wip-spin-time) linear infinite;
+  }
+}
+
+/* ---------- About page: the picture's extras (shadow, floating pieces, small texts) ---------- */
+
+/* The soft shadow under the picture (offset right, offset down, blur, colour). */
+.about-art img {
+  filter: drop-shadow(8px 8px 22px rgb(0 0 0 / 55%));
+}
+
+/* The shadow under the name "Fishyy" (em = the size of the name). */
+.about-name {
+  text-shadow: 0.05em 0.05em 0.15em rgb(0 0 0 / 55%);
+}
+
+/* A fifth block, behind the name "Fishyy" (it reaches a little past the picture). */
+.about-block-5 {
+  left: 62%;
+  top: 7.3%;
+  width: 48.2%;
+  height: 19.6%;
+  background: rgb(95 150 230 / 28%);
+}
+
+/* The floating pieces: small tilted squares, each showing the part of the
+   cat drawing that lies under it, in the "Glow Edges" look (picture:
+   public/home/about-pieces.webp). --x and --y are the centre, --size the side,
+   --tilt the turn; all measured from the picture's top left, in the same units
+   as the name. The drawing inside stays upright whatever the tilt. */
+.about-piece {
+  /* Where the shared picture sits (do not change unless the picture changes). */
+  --crop-x: 30.4cqw;
+  --crop-y: 5.3cqw;
+  --crop-w: 20.11cqw;
+  --crop-h: 32.07cqw;
+
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--x) - var(--size) / 2);
+  top: calc(var(--y) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  transform: rotate(var(--tilt));
+  background: #0a152b;
+  border: 1px solid rgb(188 205 227 / 70%);
+  /* Their own shadow (right, down, blur, colour). */
+  box-shadow: 5px 5px 12px rgb(0 0 0 / 60%);
+  pointer-events: none;
+}
+
+.about-piece::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--crop-w);
+  height: var(--crop-h);
+  background: url('/home/about-pieces.webp') 0 0 / 100% 100% no-repeat;
+  transform-origin: 0 0;
+  transform: rotate(calc(-1 * var(--tilt))) translate(calc(var(--crop-x) - var(--x)), calc(var(--crop-y) - var(--y)));
+}
+
+/* Tints the white lines to the site blue. */
+.about-piece::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #7fb8ff;
+  mix-blend-mode: multiply;
+}
+
+.about-piece-1 { --x: 37.45cqw; --y: 9.73cqw; --size: 6cqw; --tilt: 21.3deg; }
+.about-piece-2 { --x: 43.86cqw; --y: 30.72cqw; --size: 9.85cqw; --tilt: -16.7deg; }
+.about-piece-3 { --x: 34.33cqw; --y: 17.64cqw; --size: 5.12cqw; --tilt: 65.2deg; }
+.about-piece-4 { --x: 43cqw; --y: 21.37cqw; --size: 5.12cqw; --tilt: 10.2deg; }
+
+/* The two small texts on the picture: --x and --y are the centre of the text,
+   --note-size its size, --turn how far it is turned. */
+.about-note {
+  position: absolute;
+  z-index: 3;
+  left: var(--x);
+  top: var(--y);
+  margin: 0;
+  font-size: var(--note-size);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-muted);
+  transform: translate(-50%, -50%) rotate(var(--turn, 0deg));
+  pointer-events: none;
+}
+
+.about-note-quote { --x: -2.14cqw; --y: 48.1cqw; --note-size: 2.29cqw; --turn: 90deg; font-family: var(--font-display); }
+.about-note-from { --x: 30.15cqw; --y: 35.33cqw; --note-size: 2.2cqw; font-family: var(--font-display); color: #fff; text-shadow: 0 0 0.5em rgb(8 18 36 / 80%); }
+
+/* The floating pieces drift slowly, as if they were under water. Each piece has
+   its own time (one round trip, in seconds), start (negative = already moving),
+   sideways and up/down drift (in the same units as the pieces) and turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .about-piece {
+    animation: about-float var(--float-time) ease-in-out var(--float-start) infinite alternate;
+  }
+
+  .about-piece-1 { --float-time: 7s; --float-start: -1s; --drift-x: 0.5cqw; --drift-y: -1.1cqw; --drift-turn: 4deg; }
+  .about-piece-2 { --float-time: 9s; --float-start: -3s; --drift-x: -0.7cqw; --drift-y: 1.2cqw; --drift-turn: -3deg; }
+  .about-piece-3 { --float-time: 6.5s; --float-start: -2s; --drift-x: 0.9cqw; --drift-y: 0.8cqw; --drift-turn: 6deg; }
+  .about-piece-4 { --float-time: 8s; --float-start: -5s; --drift-x: -0.5cqw; --drift-y: -0.9cqw; --drift-turn: -5deg; }
+}
+
+@keyframes about-float {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  to {
+    translate: var(--drift-x) var(--drift-y);
+    rotate: var(--drift-turn);
   }
 }
