@@ -152,8 +152,8 @@ body:has(.sea) {
   --shade: linear-gradient(
     to bottom,
     rgb(19 42 88 / calc(0.16 * var(--dark))) var(--start),
-    rgb(19 42 88 / calc(0.34 * var(--dark))) calc(var(--start) + var(--reach) * 0.5),
-    rgb(19 42 88 / calc(0.66 * var(--dark))) calc(var(--start) + var(--reach) * 0.8),
+    rgb(19 42 88 / calc(0.24 * var(--dark))) calc(var(--start) + var(--reach) * 0.5),
+    rgb(19 42 88 / calc(0.36 * var(--dark))) calc(var(--start) + var(--reach) * 0.8),
     rgb(19 42 88 / var(--dark)) calc(var(--start) + var(--reach)),
     rgb(19 42 88 / 0%) calc(var(--start) + var(--reach) + var(--tail))
   );
