@@ -1,16 +1,6 @@
 # Fishyy's Library
 
-A blog for CTF write-ups, built with [Astro](https://astro.build).
-
-## Preview the site on your computer
-
-Open a terminal in this folder and run:
-
-```
-npm run dev
-```
-
-Then open http://localhost:4321 in your browser. The page refreshes by itself when you change a file. Press `Ctrl+C` in the terminal to stop.
+A blog for CTF write-ups, built with [Astro](https://astro.build). Theme: Ocean, with customized design and deployed using Cloudflare.
 
 ## Add a write-up
 
