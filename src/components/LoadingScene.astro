@@ -45,6 +45,18 @@ const ring = { x: 63.4, y: 87.4, w: 1.64, h: 0.5 };
 const box = (b: { x: number; y: number; w: number; h: number }) =>
   `left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%`;
 
+// The sparkles on the water under the sun (only while the "What's up here?"
+// scene is shown). x, y and size are percent of the scene's width and height;
+// time is how long one twinkle takes, delay shifts it so they do not blink together.
+const sparkles = [
+  { x: 57.0, y: 64.2, size: 0.89, time: 2.4, delay: 0 },
+  { x: 58.6, y: 65.8, size: 0.67, time: 3.1, delay: -1.2 },
+  { x: 57.9, y: 68.4, size: 0.89, time: 2.8, delay: -0.6 },
+  { x: 59.2, y: 70.4, size: 0.67, time: 3.6, delay: -2 },
+  { x: 56.4, y: 72.1, size: 0.67, time: 2.6, delay: -1.8 },
+  { x: 58.5, y: 74.3, size: 0.89, time: 3.3, delay: -0.3 },
+];
+
 const place = (s: Sprite) =>
   [
     `left:${s.x}%`,
@@ -81,7 +93,29 @@ const place = (s: Sprite) =>
         <div class="surface-ring" style={box(ring)}></div>
         <div class="surface-ring" style={box(ring)}></div>
       </div>
+      <!-- A fish keeps jumping out of the water, first one way, then back the other way, with a splash where it leaves and where it lands. -->
+      <div class="surface-splash surface-splash-out"></div>
+      <div class="surface-splash surface-splash-in"></div>
+      <div class="surface-splash surface-splash-back-out"></div>
+      <div class="surface-splash surface-splash-back-in"></div>
+      <div class="surface-jump-clip">
+        <div class="surface-jump"><div class="surface-fish"></div></div>
+        <div class="surface-jump surface-jump-back"><div class="surface-fish"></div></div>
+      </div>
+      <div class="surface-spray surface-spray-out"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="surface-spray surface-spray-in"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="surface-spray surface-spray-back-out"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="surface-spray surface-spray-back-in"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="surface-sparkles">
+        {
+          sparkles.map((s) => (
+            <i style={`left:${s.x}%;top:${s.y}%;width:${s.size}%;--time:${s.time}s;--delay:${s.delay}s`} />
+          ))
+        }
+      </div>
       <div class="surface-island"></div>
+      <!-- A small crab that walks along the sand now and then (the gif plays on its own; the walking is in home.css). -->
+      <img class="surface-crab" src="/home/crab.gif" alt="" />
       <div class="surface-sprite" style={place(napper)}></div>
     </div>
   </div>

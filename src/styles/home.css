@@ -1167,3 +1167,398 @@ html.surfaced .surface-loading {
     animation: surface-drift var(--ripple-time) ease-in-out infinite;
   }
 }
+
+/* ---------- More life on the sea surface ---------- */
+
+/*
+ * Shown only while the "What's up here?" scene is open, and not for visitors
+ * who asked for less motion (see the last block below).
+ *
+ * 1. A fish keeps jumping out of the water: first to the right, then, --jump-gap
+ *    later, back to the left from nearly where it landed (it is turned round),
+ *    and then it starts over (every --jump-every). Each jump is an arc. The fish
+ *    starts below the water line and is only drawn above it
+ *    (.surface-jump-clip), so it is revealed from the top down as it comes out
+ *    and hidden from the bottom up as it goes back in: a wipe that needs no
+ *    timing. A splash of drops and a ring covers every spot where it leaves
+ *    or lands. The picture and the eye are the same as the fish on the first
+ *    screen. A jump lasts 1.5s: 25% of 6s (and 12.5% is the top of the arc).
+ *    If you change --jump-every, change those marks in the @keyframes below
+ *    too (percent = seconds / --jump-every * 100).
+ * 2. Sparkles twinkle on the water under the sun (their places are in
+ *    LoadingScene.astro).
+ */
+.surface-stage {
+  --jump-every: 6s;
+  /* How long the scene is open before the first jump. */
+  --jump-wait: 3s;
+  /* How long after the first jump begins the second one (the way back) begins. */
+  --jump-gap: 3s;
+  /* How long the crab's walk takes: there and back, with a pause at each end. */
+  --crab-every: 16s;
+}
+
+.surface-jump-clip,
+.surface-splash,
+.surface-spray,
+.surface-sparkles {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+}
+
+.surface-sparkles {
+  inset: 0;
+}
+
+/* The fish is only seen above the water line, which is the bottom edge of this
+   box (81.1% of the scene's height = 45.6 units). Sizes are in scene units
+   (--su, 1% of the scene's width). */
+.surface-jump-clip {
+  left: calc(45 * var(--su));
+  top: calc(31 * var(--su));
+  width: calc(19 * var(--su));
+  height: calc(14.6 * var(--su));
+  overflow: hidden;
+}
+
+/* Where the fish leaves the water (a little below the line, so it starts
+   hidden). It lands 234% of its own width further right. */
+.surface-jump {
+  position: absolute;
+  left: calc(3.5 * var(--su));
+  top: calc(15.4 * var(--su));
+  width: calc(3.85 * var(--su));
+  aspect-ratio: 1;
+}
+
+.surface-jump-back {
+  left: calc(13 * var(--su));
+}
+
+/* The way back: the fish faces left. */
+.surface-jump-back .surface-fish {
+  scale: -1 1;
+}
+
+.surface-fish {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: url('/home/salmon.png') center / 100% 100% no-repeat;
+}
+
+/* The same eye as the fish on the first screen, in the same place on it. */
+.surface-fish::after {
+  content: '';
+  position: absolute;
+  left: 76.5%;
+  top: 39.7%;
+  width: 10.8%;
+  height: 16.5%;
+  background: url('/home/eye.webp') center / 100% 100% no-repeat;
+}
+
+/* The ring of water where the fish leaves and where it lands. */
+.surface-splash {
+  left: 48.7%;
+  top: 80.3%;
+  width: 3.4%;
+  aspect-ratio: 3.4 / 0.9;
+  border: 1px solid rgb(242 242 242 / 85%);
+  border-radius: 50%;
+}
+
+.surface-splash-in {
+  left: 57.7%;
+}
+
+/* The way back: it leaves just right of where the fish landed, and lands just right of where it left. */
+.surface-splash-back-out {
+  left: 58.2%;
+}
+
+.surface-splash-back-in {
+  left: 49.2%;
+}
+
+/* The drops: each flies up and sideways (--up, --dx, in scene units) and falls
+   back into the water. The box sits on the water line, at the fish's middle. */
+.surface-spray {
+  left: 50.4%;
+  top: 81.1%;
+  width: 0;
+  height: 0;
+}
+
+.surface-spray-in {
+  left: 59.4%;
+}
+
+.surface-spray-back-out {
+  left: 59.9%;
+}
+
+.surface-spray-back-in {
+  left: 50.9%;
+}
+
+.surface-spray i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--s, 0.4) * var(--su));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #eaf9ff;
+  opacity: 0;
+}
+
+.surface-spray i:nth-child(1) { --dx: calc(-2.2 * var(--su)); --up: calc(3.2 * var(--su)); }
+.surface-spray i:nth-child(2) { --dx: calc(-1.4 * var(--su)); --up: calc(4.4 * var(--su)); --s: 0.3; }
+.surface-spray i:nth-child(3) { --dx: calc(-0.5 * var(--su)); --up: calc(5 * var(--su)); }
+.surface-spray i:nth-child(4) { --dx: calc(0.5 * var(--su)); --up: calc(5.2 * var(--su)); --s: 0.3; }
+.surface-spray i:nth-child(5) { --dx: calc(1.4 * var(--su)); --up: calc(4.2 * var(--su)); }
+.surface-spray i:nth-child(6) { --dx: calc(2.2 * var(--su)); --up: calc(3 * var(--su)); --s: 0.3; }
+
+.surface-sparkles i {
+  position: absolute;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(#fff, #fff) center / 14% 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 14% no-repeat;
+}
+
+@keyframes jump-x {
+  0% {
+    translate: 0 0;
+  }
+
+  25%,
+  100% {
+    translate: 234% 0;
+  }
+}
+
+@keyframes jump-x-back {
+  0% {
+    translate: 0 0;
+  }
+
+  25%,
+  100% {
+    translate: -234% 0;
+  }
+}
+
+/* Up from under the water line and over (slowing towards the top), then down
+   (speeding up), nose first. 0 is hidden below the line. */
+@keyframes jump-y {
+  0% {
+    translate: 0 0;
+    rotate: -45deg;
+    animation-timing-function: ease-out;
+  }
+
+  12.5% {
+    translate: 0 -215%;
+    rotate: 0deg;
+    animation-timing-function: ease-in;
+  }
+
+  25%,
+  100% {
+    translate: 0 0;
+    rotate: 45deg;
+  }
+}
+
+/* The same, turned round (the fish is mirrored, so the turns are too). */
+@keyframes jump-y-back {
+  0% {
+    translate: 0 0;
+    rotate: 45deg;
+    animation-timing-function: ease-out;
+  }
+
+  12.5% {
+    translate: 0 -215%;
+    rotate: 0deg;
+    animation-timing-function: ease-in;
+  }
+
+  25%,
+  100% {
+    translate: 0 0;
+    rotate: -45deg;
+  }
+}
+
+/* Starts invisible, so the rings are not seen while they wait for their turn. */
+@keyframes jump-splash {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  1% {
+    opacity: 0.85;
+  }
+
+  10%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* A drop: sideways steadily, up quickly then down (a small arc), gone at the end. */
+@keyframes spray-x {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+
+  1% {
+    opacity: 1;
+  }
+
+  12% {
+    translate: var(--dx) 0;
+    opacity: 1;
+  }
+
+  13%,
+  100% {
+    translate: var(--dx) 0;
+    opacity: 0;
+  }
+}
+
+@keyframes spray-y {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+
+  6% {
+    transform: translateY(calc(-1 * var(--up)));
+    animation-timing-function: ease-in;
+  }
+
+  12%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sparkle {
+  0%,
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.surfaced .surface-jump-clip,
+  html.surfaced .surface-splash,
+  html.surfaced .surface-spray,
+  html.surfaced .surface-sparkles {
+    display: block;
+  }
+
+  html.surfaced .surface-jump {
+    animation: jump-x var(--jump-every) linear var(--jump-wait) infinite both;
+  }
+
+  html.surfaced .surface-fish {
+    animation: jump-y var(--jump-every) linear var(--jump-wait) infinite both;
+  }
+
+  html.surfaced .surface-splash {
+    animation: jump-splash var(--jump-every) ease-out var(--jump-wait) infinite both;
+  }
+
+  html.surfaced .surface-spray i {
+    animation:
+      spray-x var(--jump-every) linear var(--jump-wait) infinite both,
+      spray-y var(--jump-every) linear var(--jump-wait) infinite both;
+  }
+
+  /* The landing splash and drops start as the fish dips under the water (1.35s after it left), so they cover it. */
+  html.surfaced .surface-splash-in,
+  html.surfaced .surface-spray-in i {
+    animation-delay: calc(var(--jump-wait) + 1.35s);
+  }
+
+  /* The way back: the same, --jump-gap later, and turned round. */
+  html.surfaced .surface-jump-back {
+    animation-name: jump-x-back;
+    animation-delay: calc(var(--jump-wait) + var(--jump-gap));
+  }
+
+  html.surfaced .surface-jump-back .surface-fish {
+    animation-name: jump-y-back;
+    animation-delay: calc(var(--jump-wait) + var(--jump-gap));
+  }
+
+  html.surfaced .surface-splash-back-out,
+  html.surfaced .surface-spray-back-out i {
+    animation-delay: calc(var(--jump-wait) + var(--jump-gap));
+  }
+
+  html.surfaced .surface-splash-back-in,
+  html.surfaced .surface-spray-back-in i {
+    animation-delay: calc(var(--jump-wait) + var(--jump-gap) + 1.35s);
+  }
+
+  html.surfaced .surface-sparkles i {
+    animation: sparkle var(--time) ease-in-out var(--delay) infinite;
+  }
+}
+
+/*
+ * 3. A small crab walks along the sand: slowly to the right, a pause, back
+ *    again, a pause. The gif (public/home/crab.gif) keeps waving its claws on
+ *    its own; only the walking is here. Its place is `left` and `top`, and it
+ *    walks 170% of its own width (about 55px on a wide screen) in --crab-every.
+ */
+.surface-crab {
+  display: none;
+  position: absolute;
+  left: 21%;
+  top: 67.4%;
+  width: 2.37%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@keyframes crab-walk {
+  0%,
+  15% {
+    translate: 0 0;
+  }
+
+  40%,
+  65% {
+    translate: 170% 0;
+  }
+
+  90%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.surfaced .surface-crab {
+    display: block;
+    animation: crab-walk var(--crab-every) ease-in-out infinite;
+  }
+}
