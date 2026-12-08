@@ -11,7 +11,7 @@ const isCurrent = (href: string) =>
 
 <header class="site-header" data-header>
   <div class="site-header-inner">
-    <a class="brand" href="/">{site.title}</a>
+    <a class="brand" href="/">{site.title}<span class="brand-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></a>
     <nav class="site-nav" aria-label="Main">
       <!-- Opens the search pop-up (see SearchDialog.astro). Ctrl+K does the same. -->
       <button class="nav-search" type="button" data-search-open aria-label="Search write-ups">

@@ -2607,3 +2607,100 @@ html[data-level="2"] {
     rotate: var(--drift-turn);
   }
 }
+
+/* The name "Fishyy" glides slowly like a fish (side to side, with a slight tilt).
+   --sway-time: seconds for one swing; --sway-x, --sway-y: how far it moves;
+   --sway-turn: how far it tilts. */
+@media (prefers-reduced-motion: no-preference) {
+  .about-name {
+    --sway-time: 7s;
+    --sway-x: 1.2cqw;
+    --sway-y: 0.4cqw;
+    --sway-turn: 1.2deg;
+
+    animation: about-name-sway var(--sway-time) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes about-name-sway {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  to {
+    translate: var(--sway-x) var(--sway-y);
+    rotate: var(--sway-turn);
+  }
+}
+
+/* The small "ABOUT ME" heading is a little smaller on phones, so it stays clear of the name. */
+@media (max-width: 36rem) {
+  .about-me {
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+  }
+}
+
+/* The name in the nav bar (src/components/Header.astro) keeps popping bubbles
+   beside it (on its right), one every moment or two. Each bubble has its own
+   spot (--x from the end of the name, --y down the line), size, sideways drift,
+   first wait (--delay, spread so they do not pop together) and repeat time
+   (--time, different for each so it never looks regular). Bubbles 1, 2, 4, 5
+   are rings; 3 and 6 are tiny solid dots. */
+.brand {
+  position: relative;
+}
+
+.brand-bubbles i {
+  position: absolute;
+  top: var(--y);
+  left: calc(100% + var(--x));
+  width: var(--size);
+  height: var(--size);
+  box-sizing: border-box;
+  border: 1px solid #7fb8ff;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.brand-bubbles i:nth-child(3),
+.brand-bubbles i:nth-child(6) {
+  background: #7fb8ff;
+}
+
+.brand-bubbles i:nth-child(1) { --x: 6px;  --y: 10%; --size: 7px; --drift: 3px;  --delay: 0s;   --time: 3.6s; }
+.brand-bubbles i:nth-child(2) { --x: 16px; --y: 38%; --size: 5px; --drift: -3px; --delay: 0.7s; --time: 4.4s; }
+.brand-bubbles i:nth-child(3) { --x: 4px;  --y: 68%; --size: 3px; --drift: 2px;  --delay: 1.4s; --time: 5s;   }
+.brand-bubbles i:nth-child(4) { --x: 24px; --y: 15%; --size: 6px; --drift: 4px;  --delay: 2.1s; --time: 4s;   }
+.brand-bubbles i:nth-child(5) { --x: 11px; --y: 55%; --size: 4px; --drift: -2px; --delay: 2.8s; --time: 4.8s; }
+.brand-bubbles i:nth-child(6) { --x: 21px; --y: 75%; --size: 3px; --drift: -3px; --delay: 3.5s; --time: 3.9s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-bubbles i {
+    animation: brand-bubble var(--time) ease-out var(--delay) infinite;
+  }
+}
+
+/* Rises about 1.2rem while growing, then fades; the rest of the time is the quiet wait. */
+@keyframes brand-bubble {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: 0;
+    transform: translate(var(--drift), -1.2rem) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -1.2rem) scale(1);
+  }
+}
