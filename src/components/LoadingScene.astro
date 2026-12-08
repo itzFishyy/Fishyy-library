@@ -46,16 +46,40 @@ const box = (b: { x: number; y: number; w: number; h: number }) =>
   `left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%`;
 
 // The sparkles on the water under the sun (only while the "What's up here?"
-// scene is shown). x, y and size are percent of the scene's width and height;
-// time is how long one twinkle takes, delay shifts it so they do not blink together.
-const sparkles = [
-  { x: 57.0, y: 64.2, size: 0.89, time: 2.4, delay: 0 },
-  { x: 58.6, y: 65.8, size: 0.67, time: 3.1, delay: -1.2 },
-  { x: 57.9, y: 68.4, size: 0.89, time: 2.8, delay: -0.6 },
-  { x: 59.2, y: 70.4, size: 0.67, time: 3.6, delay: -2 },
-  { x: 56.4, y: 72.1, size: 0.67, time: 2.6, delay: -1.8 },
-  { x: 58.5, y: 74.3, size: 0.89, time: 3.3, delay: -0.3 },
+// scene is shown). The sun's reflection is a wide, flat glow, brightest at the
+// top (by the horizon) and narrowing downwards. The sparkles are in three
+// groups, from the brightest part outwards: big and bright, a little smaller,
+// then small and faint. `size` is a sparkle's width in percent of the scene,
+// `peak` how bright it gets (1 = fully white), and each spot is the sparkle's
+// centre as [x, y] in percent of the scene's width and height. (The twinkle
+// time and offset of each one are worked out below, so they do not blink together.)
+const glow = [
+  {
+    size: 0.89,
+    peak: 1,
+    spots: [[58.6, 64.4], [55.6, 63.3], [61.4, 63.3], [56.6, 65.7], [59.4, 68.0], [60.6, 65.3], [57.4, 63.3], [59.8, 63.3], [57.9, 67.6]],
+  },
+  {
+    size: 0.67,
+    peak: 0.85,
+    spots: [[58.1, 67.8], [63.4, 63.3], [53.2, 63.3], [61.5, 66.9], [56.4, 63.3], [55.6, 67.3], [59.9, 68.9], [61.8, 63.6], [54.7, 64.0]],
+  },
+  {
+    size: 0.5,
+    peak: 0.4,
+    spots: [[58.2, 68.9], [65.2, 63.3], [51.3, 63.3], [62.2, 67.6], [54.4, 66.8], [53.7, 63.3], [60.3, 69.8]],
+  },
 ];
+const sparkles = glow.flatMap((group, g) =>
+  group.spots.map(([x, y], i) => ({
+    x,
+    y,
+    size: group.size,
+    peak: group.peak,
+    time: 2.4 + ((i * 7 + g * 3) % 14) / 10,
+    delay: -(((i * 13 + g * 5) % 30) / 10),
+  })),
+);
 
 const place = (s: Sprite) =>
   [
@@ -93,6 +117,14 @@ const place = (s: Sprite) =>
         <div class="surface-ring" style={box(ring)}></div>
         <div class="surface-ring" style={box(ring)}></div>
       </div>
+      <!-- The sparkles come first, so they are behind the fish and its splash. -->
+      <div class="surface-sparkles">
+        {
+          sparkles.map((s) => (
+            <i style={`left:${s.x - s.size / 2}%;top:${s.y - s.size * 0.89}%;width:${s.size}%;--peak:${s.peak};--time:${s.time}s;--delay:${s.delay}s`} />
+          ))
+        }
+      </div>
       <!-- A fish keeps jumping out of the water, first one way, then back the other way, with a splash where it leaves and where it lands. -->
       <div class="surface-splash surface-splash-out"></div>
       <div class="surface-splash surface-splash-in"></div>
@@ -106,13 +138,6 @@ const place = (s: Sprite) =>
       <div class="surface-spray surface-spray-in"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="surface-spray surface-spray-back-out"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="surface-spray surface-spray-back-in"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="surface-sparkles">
-        {
-          sparkles.map((s) => (
-            <i style={`left:${s.x}%;top:${s.y}%;width:${s.size}%;--time:${s.time}s;--delay:${s.delay}s`} />
-          ))
-        }
-      </div>
       <div class="surface-island"></div>
       <!-- A small crab that walks along the sand now and then (the gif plays on its own; the walking is in home.css). -->
       <img class="surface-crab" src="/home/crab.gif" alt="" />

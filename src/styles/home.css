@@ -1461,7 +1461,7 @@ html.surfaced .surface-loading {
 
   50% {
     transform: scale(1);
-    opacity: 1;
+    opacity: var(--peak, 1);
   }
 }
 
@@ -1560,5 +1560,92 @@ html.surfaced .surface-loading {
   html.surfaced .surface-crab {
     display: block;
     animation: crab-walk var(--crab-every) ease-in-out infinite;
+  }
+}
+
+/* ---------- Gabriel above the dive arrow ---------- */
+
+/*
+ * Gabriel (public/home/gabriel1.webp to gabriel4.webp) turns round just above
+ * the arrow in the bottom-left corner while the sea surface is shown. The
+ * pictures shown one after another, round and again: 1, 3 (mirrored), 2, 4,
+ * 2 (mirrored). He comes in with the arrow and cannot be clicked.
+ */
+.surface-gabriel {
+  /* How long each picture is shown. A full turn is five times this. */
+  --gabriel-frame: 0.1s;
+  /* How tall (and wide) the picture is. */
+  --gabriel-size: calc(5 * var(--base-rem));
+  /* How far his feet are above the bottom of the window (the arrow's top is at 4.5). */
+  --gabriel-lift: calc(4.2 * var(--base-rem));
+
+  display: none;
+  position: fixed;
+  z-index: 5;
+  /* Centred over the arrow (its middle is 3.75 from the left). */
+  left: calc(3.75 * var(--base-rem) - var(--gabriel-size) / 2);
+  bottom: var(--gabriel-lift);
+  width: var(--gabriel-size);
+  height: var(--gabriel-size);
+  pointer-events: none;
+}
+
+html.surfaced:not(.intro-dive) .surface-gabriel {
+  display: block;
+}
+
+.surface-gabriel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.surface-gabriel img:first-child {
+  opacity: 1;
+}
+
+/* The second picture is the third one, and the fifth the second one, turned the other way round. */
+.surface-gabriel img:nth-child(2),
+.surface-gabriel img:nth-child(5) {
+  transform: scaleX(-1);
+}
+
+@keyframes gabriel-show {
+  0% {
+    opacity: 1;
+  }
+
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Visitors who asked for less motion see the front picture, standing still. */
+@media (prefers-reduced-motion: no-preference) {
+  html.surfaced .surface-gabriel {
+    animation: arrow-in var(--appear-time) ease var(--dive-time) both;
+  }
+
+  .surface-gabriel img {
+    animation: gabriel-show calc(5 * var(--gabriel-frame)) steps(1, end) infinite;
+  }
+
+  .surface-gabriel img:nth-child(2) {
+    animation-delay: calc(-4 * var(--gabriel-frame));
+  }
+
+  .surface-gabriel img:nth-child(3) {
+    animation-delay: calc(-3 * var(--gabriel-frame));
+  }
+
+  .surface-gabriel img:nth-child(4) {
+    animation-delay: calc(-2 * var(--gabriel-frame));
+  }
+
+  .surface-gabriel img:nth-child(5) {
+    animation-delay: calc(-1 * var(--gabriel-frame));
   }
 }
