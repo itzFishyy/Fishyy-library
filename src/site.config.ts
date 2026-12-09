@@ -12,7 +12,7 @@ export const site = {
   /** Paragraphs shown on the About page. Add, remove or rewrite freely. */
   about: [
     "Hi, I'm Fishyy.",
-    'Write-ups will be published later!',
+    'Currently a student from HCMUTE',
   ],
 
   /**
@@ -38,7 +38,7 @@ export const home = {
   heading: "Fishyy's library",
   /** One or two sentences about the site, under the heading. Empty = hidden. */
   intro:
-    'This site is under construction!',
+    'Write-ups will be published later!',
 
   /**
    * The brief introduction of yourself (the tag on the fishing hook in the
