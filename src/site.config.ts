@@ -12,7 +12,7 @@ export const site = {
   /** Paragraphs shown on the About page. Add, remove or rewrite freely. */
   about: [
     "Hi, I'm Fishyy.",
-    'Currently a student from HCMUTE',
+    'A student from HCMUTE',
   ],
 
   /**
