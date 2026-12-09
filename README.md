@@ -42,9 +42,6 @@ description: One line shown in lists.
 
 Headings that start with `##` and `###` become the table of contents.
 
-### Sample write-ups
-
-Any write-up whose file name starts with `sample-` stays on this computer: it shows in the preview but is never sent to GitHub (see `.gitignore`). Handy for trying something out without publishing it.
 
 ## Where things are on the site
 
