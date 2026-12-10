@@ -18,10 +18,6 @@ const extensionByMimeType = new Map([
 
 const supportedExtensions = new Set(extensionByMimeType.values());
 
-function isRemoteImageUrl(value) {
-  return typeof value === 'string' && /^https?:\/\//i.test(value);
-}
-
 function visitImages(node, callback) {
   if (!node || typeof node !== 'object') return;
 
@@ -117,35 +113,30 @@ async function downloadRemoteImage(sourceUrl) {
  */
 export default function rehypeRemoteImages() {
   return async (tree) => {
-    const pendingImages = new Map();
+    const imagesByUrl = new Map();
 
     visitImages(tree, (imageNode) => {
       const sourceUrl = imageNode.properties?.src;
-      if (!isRemoteImageUrl(sourceUrl)) return;
+      if (typeof sourceUrl !== 'string' || !/^https?:\/\//i.test(sourceUrl)) return;
 
-      if (!pendingImages.has(sourceUrl)) {
-        pendingImages.set(
-          sourceUrl,
-          downloadRemoteImage(sourceUrl).catch((error) => {
-            console.warn(`[remote-images] Could not download ${sourceUrl}: ${error.message}`);
-            return null;
-          }),
-        );
+      if (!imagesByUrl.has(sourceUrl)) {
+        imagesByUrl.set(sourceUrl, { nodes: [], promise: null });
       }
 
-      imageNode.properties.src = pendingImages.get(sourceUrl);
+      imagesByUrl.get(sourceUrl).nodes.push(imageNode);
     });
 
-    for (const [sourceUrl, result] of pendingImages) {
-      const localPath = await result;
-      if (!localPath) continue;
-
-      visitImages(tree, (imageNode) => {
-        if (imageNode.properties?.src === result) return;
-        if (imageNode.properties?.src === sourceUrl) {
-          imageNode.properties.src = localPath;
+    await Promise.all(
+      [...imagesByUrl.entries()].map(async ([sourceUrl, group]) => {
+        try {
+          const localPath = await downloadRemoteImage(sourceUrl);
+          for (const imageNode of group.nodes) {
+            imageNode.properties.src = localPath;
+          }
+        } catch (error) {
+          console.warn(`[remote-images] Could not download ${sourceUrl}: ${error.message}`);
         }
-      });
-    }
+      }),
+    );
   };
 }
