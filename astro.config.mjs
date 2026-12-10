@@ -1,9 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import rehypeRemoteImages from './src/lib/markdown/remote-images.mjs';
+import rehypeRemoteImages, { remoteImagesIntegration } from './src/lib/markdown/remote-images.mjs';
 
 // https://astro.build/config
 export default defineConfig({
+  integrations: [remoteImagesIntegration()],
   markdown: {
     rehypePlugins: [rehypeRemoteImages],
     shikiConfig: {
