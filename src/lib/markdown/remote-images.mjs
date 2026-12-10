@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, rename, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const cacheDirectory = path.join(process.cwd(), 'public', 'remote-images');
 const maxImageBytes = 25 * 1024 * 1024;
@@ -138,5 +139,39 @@ export default function rehypeRemoteImages() {
         }
       }),
     );
+  };
+}
+
+
+/**
+ * Astro copies public assets before all content processing is guaranteed to
+ * have finished. Copy the completed remote-image cache into the build output
+ * after the pages have been generated so every rewritten URL exists in dist.
+ */
+export function remoteImagesIntegration() {
+  return {
+    name: 'fishyys-library-remote-images',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        let files;
+
+        try {
+          files = await readdir(cacheDirectory);
+        } catch {
+          return;
+        }
+
+        const outputDirectory = path.join(fileURLToPath(dir), 'remote-images');
+        await mkdir(outputDirectory, { recursive: true });
+
+        for (const file of files) {
+          if (!supportedExtensions.has(file.split('.').at(-1))) continue;
+          await copyFile(
+            path.join(cacheDirectory, file),
+            path.join(outputDirectory, file),
+          );
+        }
+      },
+    },
   };
 }
