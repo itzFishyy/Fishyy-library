@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import Library from '../layouts/Library.astro';
 import FolderPath from './FolderPath.astro';
 import WriteupRow from './WriteupRow.astro';
+import ImageZoom from './ImageZoom.astro';
 import {
   type Writeup,
   categoryUrl,
@@ -119,6 +120,7 @@ const folders = foldersOf(entry);
       <div class="prose">
         <Content />
       </div>
+      <ImageZoom />
 
       {
         (newer || older) && (

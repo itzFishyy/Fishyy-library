@@ -1,0 +1,62 @@
+---
+// Click a picture inside a write-up (or Tab to it and press Enter) to see it
+// big with PhotoSwipe (installed in the project, see package.json): zoom with
+// a click, the mouse wheel or a pinch, drag around, go to the write-up's other
+// pictures with the arrows or a swipe, and close with Esc or the ×.
+---
+
+<script>
+  import PhotoSwipe from 'photoswipe';
+  import 'photoswipe/style.css';
+
+  // Pictures that are already links keep doing what the link does.
+  const pictures = [...document.querySelectorAll<HTMLImageElement>('.prose img')].filter(
+    (img) => !img.closest('a'),
+  );
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function open(index: number) {
+    new PhotoSwipe({
+      dataSource: pictures.map((img) => ({
+        src: img.currentSrc || img.src,
+        msrc: img.currentSrc || img.src,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        alt: img.alt,
+        element: img,
+      })),
+      index,
+      // A click zooms to twice the picture's real size; you can zoom up to four times.
+      secondaryZoomLevel: 2,
+      maxZoomLevel: 4,
+      bgOpacity: 0.92,
+      showHideAnimationType: calm ? 'none' : 'zoom',
+    }).init();
+  }
+
+  pictures.forEach((img, index) => {
+    img.classList.add('zoomable');
+    // Reachable with Tab and opened with Enter or Space, like a button.
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', `${img.alt || 'Picture'} (view larger)`);
+    img.addEventListener('click', () => open(index));
+    img.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        open(index);
+      }
+    });
+  });
+</script>
+
+<style>
+  :global(.prose img.zoomable) {
+    cursor: zoom-in;
+  }
+
+  :global(.prose img.zoomable:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+</style>
