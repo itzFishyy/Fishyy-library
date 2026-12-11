@@ -38,7 +38,7 @@ export const home = {
   heading: "Fishyy's library",
   /** One or two sentences about the site, under the heading. Empty = hidden. */
   intro:
-    'Write-ups will be published later!',
+    'Some write-up is still under constructions!',
 
   /**
    * The brief introduction of yourself (the tag on the fishing hook in the
