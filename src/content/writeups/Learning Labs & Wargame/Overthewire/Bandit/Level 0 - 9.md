@@ -11,7 +11,7 @@ thumbnail: Overthewirekitten.png
 
 ## Goal
 
-### Log in the game
+#### Log in the game
 
 - Server: bandit.labs.overthewire.org
 - Port: 2220
@@ -20,15 +20,15 @@ thumbnail: Overthewirekitten.png
 
 ## Solution
 
-### Using the command below
+#### Using the command below
 
 ```ssh bandit0@bandit.labs.overthewire.org -p 2220 ```
 
 - With the given password, I can log in to the first Bandit level.
 
-![image](https://hackmd.io/_uploads/Hy2sIevxQx.png)
+![image](/images/bandit-level-0-9/level-0-9_01.png)
 
-### Then read the ```readme``` file with the following command
+#### Then read the ```readme``` file with the following command
 
 ``` cat readme ```
 
@@ -44,7 +44,8 @@ contribute to the OverTheWire community so we can keep these games free!
 The password you are looking for is: 6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR
 ```
 
-### Password: ```6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR```
+## Password
+ ```6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR```
 
 # Level 1 - 2
 
@@ -61,7 +62,8 @@ The password you are looking for is: 6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR
 - To read it, I add ```./``` before the filename:
 ``` cat ./-```
 
-### Password: ```PK8fYLZg2hnHSz83plBL1iEPKdD3QToB```
+## Password 
+```PK8fYLZg2hnHSz83plBL1iEPKdD3QToB```
 
 # Level 2 - 3
 
@@ -80,7 +82,8 @@ The password you are looking for is: 6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR
 cat ./--spaces\ in\ this\ filename--
 ```
 
-### Password: ```7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME```
+## Password
+ ```7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME```
 
 # Level 3 - 4
 
@@ -94,12 +97,13 @@ cat ./--spaces\ in\ this\ filename--
 
 - Since the file is hidden in the ```inhere``` directory, I use ```ls -la inhere``` to display it. The output is shown below:
 
- ![image](https://hackmd.io/_uploads/SylC8eDgXg.png)
+ ![image](/images/bandit-level-0-9/level-0-9_02.png)
 
 - The output shows a hidden file named ```...Hiding-From-You```. I then use the following command to read it:
 ```cat inhere/...Hiding-From-You```
 
-### Password: ```xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq```
+## Password
+ ```xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq```
 
 # Level 4 - 5
 
@@ -143,10 +147,11 @@ drwxr-xr-x 3 root    root    4096 Jun 24 14:59 ..
 ```
 - I notice that ```-file07``` is an ASCII text file, so I use ```cat ./-file07``` to read it and find the next level’s password.
 
-![image](https://hackmd.io/_uploads/SJhyPxwlQx.png)
+![image](/images/bandit-level-0-9/level-0-9_03.png)
 
 
-### Password: ```6C7h9GD8M6ai5nr7wo1RonrzFjj9yIrG```
+## Password
+ ```6C7h9GD8M6ai5nr7wo1RonrzFjj9yIrG```
 
 # Level 5 - 6
 
@@ -201,7 +206,8 @@ find . -type f -size 1033c ! -executable
 ```
 - I can now use ```cat``` to read the matching file and retrieve the password.
 
-### Password: ```pXa26xhMWaC2SvDotA4r9EgZkulOeSBW```
+## Password
+ ```pXa26xhMWaC2SvDotA4r9EgZkulOeSBW```
 
 # Level 6 - 7
 
@@ -248,7 +254,8 @@ find -user bandit7 -size 33c -group bandit6 2>/dev/null
 - Output: ```./var/lib/dpkg/info/bandit7.password```
 - I then use ```cat``` with the path above to read the next level’s password.
 
-### Password: ```Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3```
+## Password
+ ```Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3```
 
 # Level 7 - 8
 
@@ -266,10 +273,11 @@ grep millionth data.txt
 ```
 - Output:
 
-![image](https://hackmd.io/_uploads/B1lXwgwlme.png)
+![image](/images/bandit-level-0-9/level-0-9_04.png)
 
 
-### Password: ```VR1ljMayciFxbnUokuQmJFw6QC9VKtub```
+## Password
+ ```VR1ljMayciFxbnUokuQmJFw6QC9VKtub```
 
 # Level 8 - 9
 
@@ -319,4 +327,5 @@ and more...
 - The ```uniq -u``` command displays only lines that occur once, which gives me the password.
 - Output: ```EjmOSvuAu7sGAHqHVcBDPirRe9T03kxl```
 
-### Password: ```EjmOSvuAu7sGAHqHVcBDPirRe9T03kxl```
+## Password
+ ```EjmOSvuAu7sGAHqHVcBDPirRe9T03kxl```
