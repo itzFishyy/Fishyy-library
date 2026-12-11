@@ -133,7 +133,7 @@
      - opacity: 1 is normal, 0.5 is half as visible, 0 hides them
      - speed:   1 is normal, 2 rises twice as fast, 0.5 half as fast
      - sway:    1 is normal side-to-side drift, 0 goes straight up */
-  --bubble-count: 60;
+  --bubble-count: 80;
   --bubble-size: 1.5;
   --bubble-opacity: 1;
   --bubble-speed: 1;
