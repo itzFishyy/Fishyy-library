@@ -1,6 +1,7 @@
 # Fishyy's Library
 
-A blog for CTF write-ups, built with [Astro](https://astro.build). Theme: Ocean, with customized design and deployed using Cloudflare.
+A blog for CTF write-ups, built with [Astro](https://astro.build). 
+Theme: Ocean, with customized design and deployed using Cloudflare.
 
 ## Add a write-up
 
