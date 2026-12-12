@@ -2360,7 +2360,7 @@ html[data-level="2"] {
 }
 
 .about-intro {
-  margin: 0 0 1rem;
+  margin: 0 0 0.4rem;
   color: var(--color-muted);
   font-size: 0.9rem;
 }
