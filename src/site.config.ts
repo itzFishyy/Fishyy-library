@@ -66,7 +66,7 @@ export const wip = {
   /** The name shown next to the progress bar. */
   label: '????.1',
   /** How full the progress bar is, from 0 to 100. */
-  progress: 35,
+  progress: 36,
 };
 
 /** What the Writeups page shows on its right side before a write-up is picked. */
