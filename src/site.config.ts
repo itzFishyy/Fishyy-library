@@ -85,3 +85,9 @@ export const nav: { label: string; href?: string }[] = [
   { label: 'About', href: '/about/' },
   { label: '????', href: '/wip/' },
 ];
+
+/** The list of write-ups on the homepage. */
+export const homeList = {
+  /** How many write-ups one page of the list shows. Page buttons appear under the list when there are more. */
+  perPage: 5,
+};

@@ -47,6 +47,8 @@ const writeups = defineCollection({
      * a web address. Leave the line out for no picture.
      */
     thumbnail: z.preprocess(besideTheWriteup, z.union([z.string().refine(isWebAddress), image()])).optional(),
+    /** Optional: which part of the thumbnail stays when its edges are cut, e.g. "left", "top" or "30% center". The middle if left out. */
+    thumbnailPosition: z.coerce.string().optional(),
   }),
 });
 

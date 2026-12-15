@@ -100,9 +100,9 @@ body:has(.sea) {
       rgb(19 42 88 / 0%) 0,
       rgb(19 42 88 / 0%) 80svh,
       var(--water-deep) 100svh,
-      var(--water-deeper) 170svh,
-      var(--color-bg) 260svh,
-      #0a1729 100%
+      var(--water-deeper) min(170svh, 62%),
+      var(--color-bg) min(260svh, 78%),
+      #03070f 100%
     ),
     url('/home/water.webp'),
     linear-gradient(
@@ -1655,5 +1655,99 @@ html.surfaced .surface-gabriel {
 
   .surface-gabriel img:nth-child(5) {
     animation-delay: calc(-1 * var(--gabriel-frame));
+  }
+}
+
+/* ---------- Page buttons under the homepage's write-up list ---------- */
+
+/* Round buttons like the category and tag chips: « Prev, 1 2 3..., Next ».
+   How many write-ups one page shows is homeList.perPage in site.config.ts. */
+.page-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  justify-content: center;
+  align-items: center;
+  margin: 2rem 0 1rem;
+}
+
+/* The page being shown: filled, like a chosen chip. */
+.page-buttons .chip[aria-current='page'] {
+  color: var(--color-button-text);
+  background: var(--color-button);
+  border-color: var(--color-button);
+}
+
+/* ---------- The homepage's write-up list: bigger text and pictures ---------- */
+
+/* Only the homepage; the other lists keep the sizes in global.css. */
+.home-main .row-title {
+  font-size: 1.45rem;
+}
+
+.home-main .row-desc {
+  margin-top: 0.4rem;
+  font-size: 1.1rem;
+}
+
+.home-main .meta {
+  margin-top: 0.4rem;
+  font-size: 1rem;
+}
+
+.home-main .tags {
+  margin-top: 0.6rem;
+}
+
+.home-main .tag {
+  font-size: 0.95rem;
+}
+
+/* Each write-up is a see-through card. The thin edge is an outline, so it is
+   drawn over the picture and not mixed up with global.css's dividing lines. */
+.home-main .row-list {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.home-main .row {
+  padding: 1.1rem;
+  overflow: hidden;
+  background: rgb(14 31 56 / 55%);
+  border: 0;
+  border-radius: 1rem;
+  outline: 1px solid rgb(160 200 255 / 16%);
+  outline-offset: -1px;
+}
+
+/* Wide screens: the picture fills the card's left side, cropped to the card's
+   height. On phones it stays above the text. */
+@media (min-width: 40.01rem) {
+  .home-main .row {
+    min-height: 12rem;
+    padding: 1.2rem 1.4rem;
+  }
+
+  .home-main .row.has-thumb {
+    gap: 0;
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .home-main .row.has-thumb .row-body {
+    padding: 1.2rem 1.4rem;
+  }
+
+  .home-main .row-thumb {
+    position: relative;
+    width: 20rem;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .home-main .row-thumb img {
+    position: absolute;
+    inset: 0;
   }
 }

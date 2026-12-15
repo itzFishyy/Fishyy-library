@@ -13,7 +13,7 @@ import {
   groupByTag,
   slugify,
 } from '../lib/writeups';
-import { home } from '../site.config';
+import { home, homeList } from '../site.config';
 
 /** How many tag buttons show before the "more" button. */
 const TAGS_SHOWN = 12;
@@ -247,7 +247,7 @@ const tags = groupByTag(writeups).sort(byCount);
                 Clear filters
               </button>
             </p>
-            <ul class="row-list" data-filter-list>
+            <ul class="row-list" data-filter-list data-per-page={homeList.perPage}>
               {writeups.map((entry) => (
                 <li
                   data-category={slugify(entry.data.category)}
@@ -257,6 +257,7 @@ const tags = groupByTag(writeups).sort(byCount);
                 </li>
               ))}
             </ul>
+            <nav class="page-buttons" data-pages aria-label="Pages of the list" hidden></nav>
             <p class="empty" data-filter-empty hidden>
               No write-ups match these filters.
             </p>
@@ -284,7 +285,12 @@ const tags = groupByTag(writeups).sort(byCount);
     const count = filter.querySelector<HTMLElement>('[data-filter-count]')!;
     const clear = filter.querySelector<HTMLElement>('[data-filter-clear]')!;
     const empty = filter.querySelector<HTMLElement>('[data-filter-empty]')!;
+    const pages = filter.querySelector<HTMLElement>('[data-pages]')!;
+    const perPage = Number(list.dataset.perPage) || 10;
     const total = items.length;
+    // The page of the list being shown. Filters search every write-up, then
+    // the matches are split into pages (back to page 1 whenever a filter changes).
+    let page = 1;
 
     const knownCategories = new Set(categoryButtons.map((button) => button.dataset.category!));
     const knownTags = new Set(tagButtons.map((button) => button.dataset.tag!));
@@ -299,15 +305,31 @@ const tags = groupByTag(writeups).sort(byCount);
     };
 
     function apply(updateAddress = true) {
-      let shown = 0;
-      for (const item of items) {
+      const matches = items.filter((item) => {
         const itemTags = (item.dataset.tags ?? '').split(' ');
-        const match =
+        return (
           (!category || item.dataset.category === category) &&
-          [...tags].every((tag) => itemTags.includes(tag));
-        item.hidden = !match;
-        if (match) shown += 1;
+          [...tags].every((tag) => itemTags.includes(tag))
+        );
+      });
+      const shown = matches.length;
+      const pageCount = Math.max(1, Math.ceil(shown / perPage));
+      page = Math.min(Math.max(page, 1), pageCount);
+      const onPage = new Set(matches.slice((page - 1) * perPage, page * perPage));
+      for (const item of items) item.hidden = !onPage.has(item);
+
+      // The round page buttons under the list: « Prev, 1 2 3..., Next ».
+      // shortcut: every page number is shown; add "..." if there are ever 15+ pages.
+      const pageButton = (label: string, to: number, name: string) =>
+        `<button class="chip" type="button" data-page="${to}" aria-label="${name}"` +
+        `${to === page ? ' aria-current="page"' : ''}>${label}</button>`;
+      let buttons = page > 1 ? pageButton('« Prev', page - 1, 'Previous page') : '';
+      for (let number = 1; number <= pageCount; number += 1) {
+        buttons += pageButton(String(number), number, `Page ${number}`);
       }
+      if (page < pageCount) buttons += pageButton('Next »', page + 1, 'Next page');
+      pages.innerHTML = buttons;
+      pages.hidden = pageCount === 1;
 
       for (const button of categoryButtons) {
         button.setAttribute('aria-pressed', String(button.dataset.category === category));
@@ -356,9 +378,17 @@ const tags = groupByTag(writeups).sort(byCount);
       } else if (button === clear) {
         category = '';
         tags.clear();
+      } else if (button.dataset.page) {
+        page = Number(button.dataset.page);
+        apply(false);
+        document.querySelector('#writeups')?.scrollIntoView();
+        // The buttons are drawn again, so keep the keyboard on the current page's button.
+        pages.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+        return;
       } else {
         return;
       }
+      page = 1;
       apply();
     });
 
@@ -371,6 +401,7 @@ const tags = groupByTag(writeups).sort(byCount);
       if (!link) return;
       event.preventDefault();
       readAddress(new URL(link.href).search);
+      page = 1;
       apply();
       document.querySelector('#writeups')?.scrollIntoView();
     });

@@ -25,6 +25,7 @@ const { title, category, tags, date, difficulty, description, draft } = entry.da
 const source = sourceOf(entry);
 // A file from the write-up's folder is shrunk by the site; a web address is shown as it is.
 const picture = thumbnail ? entry.data.thumbnail : undefined;
+const crop = entry.data.thumbnailPosition && `object-position: ${entry.data.thumbnailPosition}`;
 ---
 
 <article class:list={['row', { 'has-thumb': picture }]}>
@@ -33,9 +34,9 @@ const picture = thumbnail ? entry.data.thumbnail : undefined;
       // The title next to it is the real link; this one is skipped by keyboards and screen readers.
       <a class="row-thumb" href={writeupUrl(entry)} tabindex="-1" aria-hidden="true">
         {typeof picture === 'string' ? (
-          <img src={picture} alt="" loading="lazy" decoding="async" />
+          <img src={picture} alt="" style={crop} loading="lazy" decoding="async" />
         ) : (
-          <Image src={picture} alt="" width={480} />
+          <Image src={picture} alt="" style={crop} width={640} />
         )}
       </a>
     )

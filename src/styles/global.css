@@ -49,7 +49,7 @@ body {
     color-mix(in srgb, var(--water-deep), black var(--depth-dark, 0%)) 0,
     color-mix(in srgb, var(--water-deeper), black var(--depth-dark, 0%)) 70svh,
     color-mix(in srgb, var(--color-bg), black var(--depth-dark, 0%)) 160svh,
-    color-mix(in srgb, #0a1729, black var(--depth-dark, 0%)) 100%
+    color-mix(in srgb, #03070f, black var(--depth-dark, 0%)) 100%
   );
   /* Drawn once. If the window ever shows more than the page (it should not),
      the plain dark colour fills the rest, never a second copy of the gradient. */
