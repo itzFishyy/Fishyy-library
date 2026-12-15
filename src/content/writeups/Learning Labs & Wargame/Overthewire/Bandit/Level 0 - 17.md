@@ -677,6 +677,7 @@ bandit16@bandit:/tmp/tmp.I8NKsyPY3H$ ncat --ssl localhost 31790
 kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V
 Correct!
 -----BEGIN OPENSSH PRIVATE KEY-----
+[REDACTED]
 -----END OPENSSH PRIVATE KEY-----
 ```
 - Since this level provides an ```OPENSSH PRIVATE KEY``` instead of a password, I save it to a file and change its permissions with ```chmod``` so I can use it to log in to the next level.
