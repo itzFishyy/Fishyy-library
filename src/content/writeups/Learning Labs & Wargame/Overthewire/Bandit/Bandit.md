@@ -3,7 +3,7 @@ title: Bandit
 date: 2026-12-09
 category: linux
 tags: [linux, ssh]
-description:
+description: Something's fishyy
 thumbnail: Overthewirekitten.png
 ---
 
