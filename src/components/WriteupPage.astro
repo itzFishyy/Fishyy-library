@@ -98,7 +98,7 @@ const folders = foldersOf(entry);
         </h1>
         <p class="meta">
           <time datetime={date.toISOString()}>{formatDate(date)}</time>
-          <a href={categoryUrl(category)}>{category}</a>
+          <a class="category" href={categoryUrl(category)}>{category}</a>
           {difficulty && <span>{difficulty}</span>}
           <span>{readingTime(entry)}</span>
         </p>

@@ -51,7 +51,7 @@ const crop = entry.data.thumbnailPosition && `object-position: ${entry.data.thum
   <p class="meta">
     <time datetime={date.toISOString()}>{formatDate(date)}</time>
     {showSource && source && <a href={folderUrl(source.path)}>{source.label}</a>}
-    <a href={categoryUrl(category)}>{category}</a>
+    <a class="category" href={categoryUrl(category)}>{category}</a>
     {difficulty && <span>{difficulty}</span>}
   </p>
   {

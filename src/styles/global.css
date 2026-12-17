@@ -2705,3 +2705,119 @@ html[data-level="2"] {
     transform: translate(var(--drift), -1.2rem) scale(1);
   }
 }
+
+/* ---------- Code in write-ups ---------- */
+
+/* The word colours are shared with the tags and categories. */
+:root {
+  --code-text: #b9dcff;
+  --code-word: #1f4576;
+  --code-word-edge: #3f72b3;
+  --code-edge: #3a6199;
+  --code-bar: #173253;
+  --code-block: #081120;
+}
+
+/* Code inside a sentence: `ls -la`. */
+.prose :not(pre) > code {
+  padding: 0.12em 0.42em;
+  font-size: 0.92em;
+  color: var(--code-text);
+  background: var(--code-word);
+  border: 1px solid var(--code-word-edge);
+  border-radius: 0.35rem;
+}
+
+/* Code blocks: a bar with the language's name, then the code. The
+   bar stays put when a long line is scrolled sideways. */
+.prose pre.astro-code {
+  margin: 1.1rem 0;
+  padding: 0;
+  background-color: var(--code-block) !important;
+  border-color: var(--code-edge);
+  border-radius: 0.6rem;
+}
+
+.prose pre.astro-code::before {
+  content: attr(data-language);
+  display: block;
+  position: sticky;
+  left: 0;
+  padding: 0.4rem 1rem;
+  font: 700 0.8rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--code-text);
+  background: var(--code-bar);
+  border-bottom: 1px solid var(--code-edge);
+}
+
+/* No language written after the three backticks. */
+.prose pre.astro-code[data-language='plaintext']::before {
+  content: 'text';
+}
+
+.prose pre.astro-code > code {
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  padding: 1rem;
+}
+
+/* A block with only one line wraps instead of scrolling sideways. */
+.prose pre.astro-code > code:has(> .line:only-child) {
+  width: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Tags and categories: the same blue as code words ---------- */
+
+.tag,
+.meta .category,
+.log-meta .category {
+  color: var(--code-text);
+  background: var(--code-word);
+  border: 1px solid var(--code-word-edge);
+}
+
+/* The category is a box with slightly round corners; tags stay pills. */
+.category {
+  padding: 0 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0.35rem;
+}
+
+.meta,
+.log-meta {
+  align-items: baseline;
+}
+
+/* ---------- Table of contents: above the page, under the nav bar ---------- */
+
+/* Layers: nav bar 10, this 9. The back-to-top arrow (15) stays on top, or the
+   dashes would cover it and take its clicks. */
+@media (min-width: 60rem) {
+  .toc {
+    z-index: 9;
+  }
+}
+
+/* ---------- Homepage filter buttons: the same blue as the tags ---------- */
+
+/* The chosen button keeps its brighter blue; "+ more" stays dark. */
+.home-side .chip:not([aria-pressed='true'], .chip-more) {
+  color: var(--code-text);
+  background: var(--code-word);
+  border-color: var(--code-word-edge);
+}
+
+.home-side .chip:not([aria-pressed='true'], .chip-more):hover {
+  border-color: var(--color-accent);
+}
+
+.home-side .chip:not([aria-pressed='true']) .count {
+  color: #8fb6e0;
+}

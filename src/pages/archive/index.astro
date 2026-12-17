@@ -94,7 +94,9 @@ const plural = (count: number) => `${count} ${count === 1 ? 'write-up' : 'write-
                       </a>
                       <span class="log-meta">
                         {source && <a href={folderUrl(source.path)}>{source.label}</a>}
-                        <a href={categoryUrl(entry.data.category)}>{entry.data.category}</a>
+                        <a class="category" href={categoryUrl(entry.data.category)}>
+                          {entry.data.category}
+                        </a>
                       </span>
                     </li>
                   );
