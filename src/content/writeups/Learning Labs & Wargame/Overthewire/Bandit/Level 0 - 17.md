@@ -1,9 +1,9 @@
 ---
-title: Bandit Level 0 - 17
+title: Bandit
 date: 2026-12-09
 category: linux
 tags: [linux, ssh]
-description: Dua tien day
+description:
 thumbnail: Overthewirekitten.png
 ---
 
