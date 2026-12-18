@@ -23,8 +23,9 @@ const picture = Object.values(pictures)[0]?.default;
   <div class="profile-tag-photo">
     {picture && <Image src={picture} alt={`${site.author}'s profile picture`} width={900} />}
   </div>
+  <!-- The name on the left, the icons on the right, lined up with the picture's right edge. -->
+  <div class="profile-tag-head">
   {home.me.greeting && <p class="profile-tag-name">{home.me.greeting}</p>}
-  {home.me.lines.map((line) => <p>{line}</p>)}
   {
     site.links.length > 0 && (
       <ul class="profile-tag-links">
@@ -45,6 +46,20 @@ const picture = Object.values(pictures)[0]?.default;
           );
         })}
       </ul>
+    )
+  }
+  </div>
+  {home.me.lines.map((line) => <p>{line}</p>)}
+  {
+    home.me.facts.length > 0 && (
+      <dl class="profile-tag-facts">
+        {home.me.facts.map((fact) => (
+          <>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </>
+        ))}
+      </dl>
     )
   }
   {

@@ -249,11 +249,11 @@ body:has(.sea) {
 .sea-welcome {
   position: absolute;
   /* Inside the shadow, as in the slide. The box is as wide as the heading;
-     the small lines under it are centred below the heading. */
+     the small lines under it start where the heading starts. */
   left: calc(var(--left-edge) + 8.69 * var(--u));
   top: calc(var(--stage-top) + 32.36 * var(--u));
   width: max-content;
-  text-align: center;
+  text-align: left;
 }
 
 .sea-welcome h1 {
@@ -818,7 +818,7 @@ html.intro-drop .site-header {
   }
 
   /* Centred on phones, where there is no shadow to line up with. */
-  .sea-welcome h1 {
+  .sea-welcome, .sea-welcome h1 {
     text-align: center;
   }
 
@@ -1750,4 +1750,65 @@ html.surfaced .surface-gabriel {
     position: absolute;
     inset: 0;
   }
+}
+
+/* ---------- The profile tag as an ID card ---------- */
+
+/* Everything starts on the left, like the welcome text. */
+.profile-tag {
+  text-align: left;
+}
+
+/* The name, with the icons on the same line. The icons keep to the picture's
+   right edge; a new one is added on their left. */
+.profile-tag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(1 * var(--u));
+  margin-top: calc(1.1 * var(--u));
+}
+
+.profile-tag .profile-tag-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(calc(1.8 * var(--base-rem)), calc(3.3 * var(--u)), calc(4.6 * var(--base-rem)));
+  line-height: 1.1;
+}
+
+.profile-tag-head .profile-tag-links {
+  margin: 0;
+  flex-wrap: wrap;
+  gap: calc(1 * var(--u));
+  justify-content: flex-end;
+}
+
+/* The short line under the name. */
+.profile-tag-head + p {
+  margin-top: calc(0.3 * var(--u));
+}
+
+/* The facts: the labels in small blue capitals, the answers beside them. */
+.profile-tag-facts {
+  margin: calc(1 * var(--u)) 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: calc(0.35 * var(--u)) calc(1.4 * var(--u));
+  font-size: clamp(calc(0.75 * var(--base-rem)), calc(1.1 * var(--u)), calc(1.55 * var(--base-rem)));
+  line-height: 1.4;
+}
+
+.profile-tag-facts dt {
+  padding-top: 0.15em;
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fb6e0;
+}
+
+.profile-tag-facts dd {
+  margin: 0;
+  font-weight: 600;
 }

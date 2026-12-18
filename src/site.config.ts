@@ -52,6 +52,12 @@ export const home = {
     greeting: "Fishyy",
     /** A few short lines, one paragraph each. */
     lines: ["Hey, It's me, it's Fishity."],
+    /** Short facts under the lines: a label and its answer. Empty [] = hidden. */
+    facts: [
+      { label: 'Creature', value: 'Fish' },
+      { label: 'Species', value: 'Web Exploitation Enthusiast' },
+      { label: 'Habitat', value: 'HCM-UTE' },
+    ],
     /** The link to the About page under it. Empty = hidden. */
     more: 'About me',
   },
