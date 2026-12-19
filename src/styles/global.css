@@ -2863,3 +2863,142 @@ html[data-level="2"] {
     }
   }
 }
+
+/* ---------- Folders button: follows you down the page ---------- */
+
+/* Same layer as the table of contents: above the text, under the nav bar.
+   "top" equals the space above it at rest (.library-main), so it never jumps. */
+.tree-toggle {
+  position: sticky;
+  top: calc(var(--header-height) + 1.25rem);
+  z-index: 9;
+}
+
+/* Wide screens: it sits in the gap left of the text, so it covers no words. */
+@media (min-width: 60rem) {
+  .library-main {
+    padding-left: 3.25rem;
+  }
+
+  .tree-toggle {
+    top: calc(var(--header-height) + 1.5rem);
+    float: left;
+    margin: 0 0 0 -2.75rem;
+  }
+}
+
+/* Table of contents: the dashes end above the back-to-top arrow and its
+   character, which would cover the last ones. Long lists slide instead
+   (the script in WriteupPage.astro). */
+@media (min-width: 60rem) {
+  .toc-rail {
+    align-self: flex-start;
+    box-sizing: border-box;
+    max-height: calc(100% - 7 * var(--base-rem));
+  }
+}
+
+/* ---------- Folder list: thin arrows, and a bubble on each write-up ---------- */
+
+.tree-summary {
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.5rem;
+}
+
+/* The arrow: two sides of a small square, turned. */
+.tree-summary::before,
+.tree-folder[open] > .tree-summary::before {
+  content: '';
+  box-sizing: border-box;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: 0 0.1rem;
+  border: solid var(--color-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+
+.tree-folder[open] > .tree-summary::before {
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+
+/* No line from the name to the number. */
+.tree-summary::after {
+  display: none;
+}
+
+.tree-summary .count {
+  margin-left: auto;
+}
+
+/* Folder names: the top level is bolder than the ones inside. */
+.tree-summary .tree-name {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.tree > .tree-folder > .tree-summary .tree-name {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tree > .tree-folder {
+  margin-bottom: 0.35rem;
+}
+
+.tree-children {
+  margin-left: 0.85rem;
+  padding-left: 0.55rem;
+}
+
+.tree-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.42rem 0.6rem;
+  color: var(--color-muted);
+}
+
+.tree-link .badge {
+  flex: none;
+  margin: 0;
+}
+
+/* The bubble. Whole pixels keep every one equally round. */
+.tree-link::before {
+  --bubble: 8px;
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: var(--bubble);
+  height: var(--bubble);
+  /* Level with the first line of a long title. */
+  margin-top: calc((1lh - var(--bubble)) / 2);
+  border: 1.5px solid rgb(127 184 255 / 55%);
+  border-radius: 50%;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Lit: the write-up you are reading, and the one under the mouse. */
+.tree-link[aria-current='page']::before,
+.tree-link:hover::before,
+.tree-link:focus-visible::before {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+}
+
+.tree-link[aria-current='page'] {
+  box-shadow: inset 2px 0 var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-summary::before,
+  .tree-folder[open] > .tree-summary::before,
+  .tree-link::before {
+    transition: none;
+  }
+}

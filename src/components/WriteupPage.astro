@@ -169,7 +169,8 @@ const folders = foldersOf(entry);
 
   if (post && list) {
     const links = [...list.querySelectorAll('a')];
-    const dashes = [...post.querySelectorAll('.toc-rail span')];
+    const rail = post.querySelector<HTMLElement>('.toc-rail');
+    const dashes = [...post.querySelectorAll<HTMLElement>('.toc-rail span')];
     const headings = links.map((link) =>
       document.getElementById(decodeURIComponent(link.hash.slice(1))),
     );
@@ -190,6 +191,8 @@ const folders = foldersOf(entry);
       current = now;
       links[current]?.setAttribute('aria-current', 'true');
       dashes[current]?.classList.add('current');
+      // More dashes than fit: slide them so the marked one stays near the middle.
+      if (rail) rail.scrollTop = (dashes[current]?.offsetTop ?? 0) - rail.clientHeight / 2;
       reveal();
     };
 
