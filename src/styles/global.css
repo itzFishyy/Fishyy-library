@@ -39,17 +39,17 @@ main {
   flex: 1;
 }
 
-/* Underwater background. Every page except the homepage has the deep part of
-   the homepage's gradient: it starts with the colour found under the
-   homepage's first screen and gets slowly darker the further down you scroll.
-   (The homepage adds its bright first screen on top: see home.css.) */
+/* Underwater background, every page except Home (home.css): dark blue to almost black at the very
+   bottom, on a smooth curve. --depth-dark lays a little black over it on level 2 pages. */
 body {
-  background-image: linear-gradient(
+  --a: min(70svh, 45%); /* where --water-deeper is: 70svh down, or sooner on a short page */
+  --b: min(160svh, 66%); /* where --color-bg is */
+  background-image: linear-gradient(rgb(0 0 0 / var(--depth-dark, 0%)) 0 100%), linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--water-deep), black var(--depth-dark, 0%)) 0,
-    color-mix(in srgb, var(--water-deeper), black var(--depth-dark, 0%)) 70svh,
-    color-mix(in srgb, var(--color-bg), black var(--depth-dark, 0%)) 160svh,
-    color-mix(in srgb, #03070f, black var(--depth-dark, 0%)) 100%
+    var(--water-deep) 0, color-mix(in srgb, var(--water-deep), var(--water-deeper) 25%) calc(var(--a) / 2),
+    var(--water-deeper) var(--a), color-mix(in srgb, var(--water-deeper), var(--color-bg) 45%) calc((var(--a) + var(--b)) / 2),
+    var(--color-bg) var(--b), color-mix(in srgb, var(--color-bg), #03070f 31%) calc(var(--b) + (100% - var(--b)) * 0.35),
+    color-mix(in srgb, var(--color-bg), #03070f 64%) calc(var(--b) + (100% - var(--b)) * 0.68), #03070f 100%
   );
   /* Drawn once. If the window ever shows more than the page (it should not),
      the plain dark colour fills the rest, never a second copy of the gradient. */
@@ -2820,4 +2820,46 @@ html[data-level="2"] {
 
 .home-side .chip:not([aria-pressed='true']) .count {
   color: #8fb6e0;
+}
+
+/* ---------- Scroll bars ---------- */
+
+/* A thin round bar with no arrows, on every page and on everything inside a
+   page that scrolls. Only with a mouse: phones keep their own. */
+:root {
+  --scroll-bar: rgb(127 184 255 / 45%);
+  --scroll-bar-hover: rgb(127 184 255 / 80%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* The see-through border makes the bar thinner than the space it has. */
+  ::-webkit-scrollbar-thumb {
+    min-height: 2.5rem;
+    background: var(--scroll-bar) padding-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--scroll-bar-hover);
+  }
+
+  /* Firefox has its own two settings instead. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-bar) transparent;
+    }
+  }
 }

@@ -87,22 +87,22 @@
 /* Background: the underwater picture (public/home/water.webp) fills the
    first screen, with its light rays; it is not recoloured or redrawn. Three
    layers, the first one on top:
-   1. the deep water. Clear over the first screen, it fades in over the
-      picture's last fifth and then carries on down the page, getting darker,
-      exactly like the other pages' background;
+   1. the deep water. It fades in over the picture's last fifth, then gets
+      darker down the page on the same smooth curve as the other pages;
    2. the picture, kept in proportion and anchored at the top centre. A
       window wider or narrower than the picture crops it, never squeezes it;
    3. plain water in the picture's own colours, seen while it loads. */
 body:has(.sea) {
+  --a: min(170svh, 100svh + (100% - 100svh) * 0.45); /* where --water-deeper is */
+  --b: min(260svh, 100svh + (100% - 100svh) * 0.66); /* where --color-bg is */
   background-image:
     linear-gradient(
       to bottom,
-      rgb(19 42 88 / 0%) 0,
-      rgb(19 42 88 / 0%) 80svh,
-      var(--water-deep) 100svh,
-      var(--water-deeper) min(170svh, 62%),
-      var(--color-bg) min(260svh, 78%),
-      #03070f 100%
+      rgb(19 42 88 / 0%) 0, rgb(19 42 88 / 0%) 80svh,
+      var(--water-deep) 100svh, color-mix(in srgb, var(--water-deep), var(--water-deeper) 25%) calc((100svh + var(--a)) / 2),
+      var(--water-deeper) var(--a), color-mix(in srgb, var(--water-deeper), var(--color-bg) 45%) calc((var(--a) + var(--b)) / 2),
+      var(--color-bg) var(--b), color-mix(in srgb, var(--color-bg), #03070f 31%) calc(var(--b) + (100% - var(--b)) * 0.35),
+      color-mix(in srgb, var(--color-bg), #03070f 64%) calc(var(--b) + (100% - var(--b)) * 0.68), #03070f 100%
     ),
     url('/home/water.webp'),
     linear-gradient(
