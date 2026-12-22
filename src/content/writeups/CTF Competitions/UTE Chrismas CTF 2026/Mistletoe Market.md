@@ -44,6 +44,7 @@ Web chặn từ khóa thường thấy trong các payload của XSS, nên mình 
 <svg/onload=alert('XSS')>
 ```
 Đây chỉ là 1 payload phổ biến mình chọn vì không dính từ khóa bị chặn của web, nhưng sau đó web lại trả luôn về flag. 
+
 ![image](/images/Mistletoe-Market/Bki5YDD-Qg.png)
 
 First blood web ngon an kkk
@@ -56,13 +57,13 @@ Sau khi kết thúc giải thì mình thử tìm hiểu kỹ hơn. Xem lại sou
 {% endfor %}
 ```
 Việc sử dụng ```|safe``` ở đây chính là lỗ hổng mà tác giả cố tình để lại. Vì trong ```Jinja2```, mọi ký tự HTML/JS đặc biệt được truyền vào bên trong các dấu ngoặc kép {{...}} đều bị encoded
-
-• & thành &amp;
-• < thành &lt;
-• > thành &gt;
-• " thành &quot;
-• ' thành &#39;
-
+```text
+ - & thành &amp;
+ - < thành &lt;
+ - > thành &gt;
+ - " thành &quot;
+ - ' thành &#39;
+```
 Nhưng việc dùng ```|safe``` ở đây lại tắt ```auto-escape``` đi, từ đó khiến template render bất kì chuỗi HTML thô nào nhận được.
 
 Quay lại với ```app.py```, vẫn còn 1 đoạn đáng lưu ý
