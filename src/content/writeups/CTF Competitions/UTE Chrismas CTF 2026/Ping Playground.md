@@ -42,7 +42,7 @@ Tham số: ```host```
 
 Vậy cần phải nhập gì vào ```host``` ?
 
-Sau đó mình thử ping với những ip hợp lệ, không hợp lệ.
+Sau đó mình thử ping với những ip hợp lệ.
 
 Những Ip hợp lệ như
 
@@ -63,8 +63,7 @@ round-trip min/avg/max = 24.206/24.265/24.346 ms
 ```
 
 
-Sau đó mình thử chèn thêm 1 Linux command đơn giản vào ```host```
-
+Sau đó mình thử chèn thêm 1 Linux command đơn giản vào ```host``` bằng cách dùng ```shell metacharacters``` để tách Ip web nhận được và command ra
 ```
 host=8.8.8.8%3bwhoami
 ```
@@ -74,7 +73,7 @@ host=8.8.8.8%3bwhoami
 an error occurred while executing the command. -&gt; 
 ping -c 3 &#34;8.8.8.8;whoami&#34;
 ```
-Decoding dòng chứa command ```ping```:
+Để dễ đọc hơn thì ta decoding dòng chứa command ```ping```, có thể dùng tools có sẵn trong burp suite:
 
 ![images](/images/Ping-Playground/rkNJ1UqZXl.png)
 
@@ -105,7 +104,7 @@ ping -c 3 "8.8.8.8";"whoami"
 
 Web nhận được 1 Ip hợp lệ, và cũng thực hiện luôn command đi kèm.
 
-![Screenshot 2026-12-24 170728](https://hackmd.io/_uploads/HJ3l1O9ZXg.png)
+![images](/images/Ping-Playground/HJ3l1O9ZXg.png)
 
 dòng ```dreamhack``` ở dưới cùng đã cho thấy có thể thực thi mã để tìm ra flag.
 
