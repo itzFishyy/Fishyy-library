@@ -127,7 +127,7 @@ Cuối cùng ta dùng đọc luôn file ```flag.py```
 
 Lưu ý: Cần thêm dấu " để khi chèn command vào thì lệnh ping sẽ trông như thế này:
 
-![image](https://hackmd.io/_uploads/ByhIq25WXg.png)
+![image](/images/Ping-Playground/ByhIq25WXg.png)
 
 
 ```
