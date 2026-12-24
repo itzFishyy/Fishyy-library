@@ -4,7 +4,7 @@ date: 2026-12-24
 category: web
 tags: [Command-injection, url-encoding]
 description: Bingbingbing
-thumbnail: Ping.jpg
+thumbnail: Ping.png
 ---
 
 ## Challenge description
